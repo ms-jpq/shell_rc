@@ -38,7 +38,7 @@ endef
 
 define GIT_REPOS
 
-var/ai       https://github.com/ms-jpq/ai
+var/deepslop https://github.com/ms-jpq/deepslop
 var/fzf      https://github.com/junegunn/fzf
 var/shell_rc https://github.com/ms-jpq/shell_rc
 
@@ -49,10 +49,10 @@ GIT_REPOS := $(shell tr -s -- ' ' '!' <<<'$(GIT_REPOS)')
 $(call META_2D,GIT_REPOS,GIT_TEMPLATE)
 
 sync: var/shell_rc/var/wagie
-var/shell_rc/var/wagie: var/shell_rc var/ai | git
+var/shell_rc/var/wagie: var/shell_rc var/deepslop | git
 	rm -fr -- '$@'
 	make --directory '$<' -- '$(@F)'
 
 	cp -a -f -- '$@/.' ./
 	'$@/link.sh' .
-	var/ai/wagie/compile.sh .
+	var/deepslop/wagie/compile.sh .

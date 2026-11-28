@@ -8,7 +8,7 @@ tmux set-environment -g -h -- "$ENV" 1
 
 DIRS=(
   ~/dev.localized/scratch ''
-  ~/.local/opt/ai ''
+  ~/.local/opt/deepslop ''
   ~/dev.localized/shell_rc ''
   ~/dev.localized/lab 'denv .facts/mcp.env'
 )

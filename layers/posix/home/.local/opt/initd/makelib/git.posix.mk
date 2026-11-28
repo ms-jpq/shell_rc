@@ -17,11 +17,11 @@ endef
 
 define GIT_REPOS
 
-$(OPT)/aerc                    https://git.sr.ht/~rjarry/aerc
-$(OPT)/ai                      https://github.com/ms-jpq/ai
-$(OPT)/fzf-tab                 https://github.com/Aloxaf/fzf-tab
-$(OPT)/k9s                     https://github.com/derailed/k9s
-$(OPT)/pipes.sh                https://github.com/pipeseroni/pipes.sh
+$(OPT)/aerc      https://git.sr.ht/~rjarry/aerc
+$(OPT)/deepslop  https://github.com/ms-jpq/deepslop
+$(OPT)/fzf-tab   https://github.com/Aloxaf/fzf-tab
+$(OPT)/k9s       https://github.com/derailed/k9s
+$(OPT)/pipes.sh  https://github.com/pipeseroni/pipes.sh
 
 endef
 
