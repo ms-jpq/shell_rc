@@ -15,8 +15,8 @@ local is_ok = function(buf)
   local format = function(x)
     return x
   end
-  local choice = async.ui.select({ "oui", "nein" }, { format_item = format })
-  if choice ~= "oui" then
+  local choice = async.ui.select({ "🟩", "🟥" }, { format_item = format })
+  if choice ~= "🟩" then
     return false
   end
 

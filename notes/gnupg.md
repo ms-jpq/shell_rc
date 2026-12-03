@@ -34,7 +34,7 @@ gpg --delete-secret-and-public-key '<fingerprint>'
 
 ## Subkeys
 
-Single purpose keys, ie. one per device / service account
+Single purpose keys, i.e. one per device / service account
 
 ```bash
 gpg --batch --passphrase '' --quick-add-key -- '<public-key>' 'default' 'sign,auth,encr'
