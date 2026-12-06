@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url"
  * @import { Blockquote, Definition, Paragraph, Root, Nodes } from "mdast"
  * @import { Options } from "mdast-util-to-markdown"
  * @import { Plugin, Processor } from "unified"
+ * @import { Construct, TokenizeContext } from "micromark-util-types"
  * @typedef {{
  *   remark: typeof import("remark"),
  *   "remark-frontmatter": typeof import("remark-frontmatter"),
@@ -344,13 +345,65 @@ const xformBlockquote = ({ processor, source, prefix, definitions }) =>
     },
   })
 
+const dotList = (() => {
+  const dot = "•".charCodeAt(0)
+  const dash = "-".charCodeAt(0)
+
+  /** @param {TokenizeContext} context @returns {Construct} */
+  const markdownList = ({ parser }) => {
+    const rules = parser.constructs.document[dash]
+    const list = [rules].flat().find((rule) => rule?.name === "list")
+    ok(list)
+    return list
+  }
+
+  /** @type {Construct} */
+  const listRule = {
+    tokenize(effects, yes, no) {
+      const start = markdownList(this).tokenize.call(this, effects, yes, no)
+      return (code) => {
+        if (code === dot && !this.containerState.type) {
+          this.containerState.type = "listUnordered"
+          effects.enter("listUnordered", { _container: true })
+        }
+        if (this.containerState.type && (code === dot || code === dash)) {
+          this.containerState.marker = code
+        }
+        return start(code)
+      }
+    },
+    continuation: {
+      tokenize(effects, yes, no) {
+        const list = markdownList(this)
+        ok(list.continuation)
+        return list.continuation.tokenize.call(
+          this,
+          {
+            ...effects,
+            attempt: (construct, ...states) =>
+              effects.attempt(
+                construct === list ? listRule : construct,
+                ...states,
+              ),
+          },
+          yes,
+          no,
+        )
+      },
+    },
+    exit(effects) {
+      effects.exit("listUnordered")
+    },
+  }
+  return { document: { [dot]: listRule, [dash]: listRule } }
+})()
+
 /**
  * @param {string} input
  * @param {{ definitions?: string, prefix?: string }} options
  * @returns {string}
  */
 const format = (input, { definitions = "", prefix = "" } = {}) => {
-  const source = definitions ? input + EOL + EOL + definitions : input
   const parser = remark()
     .data("settings", {
       bullet: "-",
@@ -361,11 +414,14 @@ const format = (input, { definitions = "", prefix = "" } = {}) => {
     })
     .use(frontmatter, ["yaml", "toml"])
     .use(gfm)
+    .data("micromarkExtensions", [dotList])
     .use(xformContent, { length: input.length })
     .use(xformList)
     .use(xformParagraph)
 
+  const source = definitions ? input + EOL + EOL + definitions : input
   const tree = parser.runSync(parser.parse(source))
+
   const combinedDefinitions = [declarations(tree), definitions]
     .filter(Boolean)
     .join(EOL)
