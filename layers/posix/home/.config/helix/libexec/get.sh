@@ -24,6 +24,7 @@ CURL+=(
   --create-dirs
   --remote-time
   --no-progress-meter
+  --retry 2
   --max-time 600
   --etag-compare "$ETAG"
   --etag-save "$TTAG"
