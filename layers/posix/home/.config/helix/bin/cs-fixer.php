@@ -1,4 +1,4 @@
-#!/usr/bin/env -S -- php
+#!/usr/bin/env -S -- php -d zend.assertions=1
 <?php
 
 declare(strict_types=1);

@@ -1,4 +1,4 @@
-#!/usr/bin/env -S -- php
+#!/usr/bin/env -S -- php -d zend.assertions=1
 <?php
 
 declare(strict_types=1);
@@ -10,8 +10,8 @@ assert($userHome);
 
 $json = json_encode([
     "require" => array_fill_keys([$pkg, ...array_slice($argv, offset: 2)], value: "*")
-]);
-assert($json);
+], flags: JSON_THROW_ON_ERROR);
+
 $home = join(DIRECTORY_SEPARATOR, array: [$userHome, ".cache", "helix-rt", "php", str_replace(DIRECTORY_SEPARATOR, replace: "-", subject: $pkg)]);
 
 if (!is_dir($home)) {
