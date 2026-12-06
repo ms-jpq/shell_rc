@@ -1,4 +1,4 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
        *> . || cobc -Wall -x "$0" -o "${T:="$(mktemp)"}" && exec -a "$0" -- "$T" "$@"
        >>SOURCE FORMAT FREE
 
@@ -13,7 +13,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RUNF.
-       01 RUN PIC X(9999).
+       01 OUTPUT-LINE PIC X(9999).
 
        WORKING-STORAGE SECTION.
        01 PTR POINTER.
@@ -71,7 +71,7 @@
            INTO NAIVE.
 
            MOVE SPACES TO SH.
-           MOVE SPACES TO RUN.
+           MOVE SPACES TO OUTPUT-LINE.
 
            STRING "bash -c 'printf -- %s $OSTYPE'"
            " " SPIT DELIMITED SIZE INTO SH.
@@ -85,7 +85,7 @@
            CLOSE RUNF.
 
            MOVE SPACES TO SH.
-           MOVE SPACES TO RUN.
+           MOVE SPACES TO OUTPUT-LINE.
 
            STRING "gh-latest.sh" " . " REPO " " SPIT
            DELIMITED SIZE INTO SH.
