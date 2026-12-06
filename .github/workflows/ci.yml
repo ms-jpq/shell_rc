@@ -102,7 +102,7 @@ jobs:
 
       - run: |-
           PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$PATH"
-          brew install -- make gnu-getopt coreutils neovim flock
+          brew install -- make gnu-getopt coreutils neovim flock moreutils
           rm -v -fr -- "$HOME"/{.config,.cache} "$HOME/.local"/{share,state,opt}
           ./layers/darwin/home.sh
           mkdir -p ~/.config/clojure/.cpcache
