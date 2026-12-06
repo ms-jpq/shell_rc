@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- bash
 
 set -Eeu -o pipefail
-shopt -s dotglob nullglob extglob globstar
+shopt -s dotglob nullglob extglob globstar inherit_errexit
 
 OS="$1"
 Z_OUT="$2"

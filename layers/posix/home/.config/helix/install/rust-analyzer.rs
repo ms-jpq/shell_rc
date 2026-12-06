@@ -1,4 +1,4 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit
 // || command -v -- rustc > /dev/null || exit 0
 // || rustc --edition=2021 -o "${T:="$(mktemp)"}" -- "$0" && exec -a "$0" -- "$T" "$0" "$@"
 

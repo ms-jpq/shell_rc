@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- bash
 
 set -Eeu -o pipefail
-shopt -s dotglob nullglob extglob globstar
+shopt -s dotglob nullglob extglob globstar inherit_errexit
 
 if [[ -z ${UNDER:-} ]]; then
   HOSTS=()
@@ -42,7 +42,7 @@ else
   PORT=22
 fi
 
-BSH=(bash --norc --noprofile -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar)
+BSH=(bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar)
 CONN=(
   ssh
   -o 'ClearAllForwardings=yes'

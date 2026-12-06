@@ -1,6 +1,7 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 LONG_OPTS='sudo,cpu:,mem:,qmp:,console:,monitor:,vnc:,passwd:,kernel:,initrd:,drive:,root:,smbios:,ssh:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"

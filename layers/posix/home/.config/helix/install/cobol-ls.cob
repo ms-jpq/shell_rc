@@ -1,4 +1,4 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit
        *> . || cobc -Wall -x "$0" -o "${T:="$(mktemp)"}" && exec -a "$0" -- "$T" "$@"
        >>SOURCE FORMAT FREE
 

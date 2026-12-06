@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: "0 0 * * *" # daily
 
+defaults:
+  run:
+    shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
+
 jobs:
   formulae:
     runs-on: macos-latest
@@ -13,8 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - shell: bash
-        run: |-
+      - shell: sh
+        run: brew install -- bash
+
+      - run: |-
           brew tap-new --no-git -- ms-jpq/ci
           cp -- ./formulae/*.rb "$(brew --repository ms-jpq/ci)/Formula/"
           FORMULAE=(ms-jpq/ci/{aerc,cyrus-sasl-xoauth2,mblaze})
@@ -34,8 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - shell: bash
-        run: |-
+      - run: |-
           gmake build
 
   ubuntu:
@@ -92,9 +97,12 @@ jobs:
           distribution: "microsoft"
           java-version: "25"
 
+      - shell: sh
+        run: brew install -- bash
+
       - run: |-
           PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$PATH"
-          brew install -- bash make gnu-getopt coreutils neovim flock
+          brew install -- make gnu-getopt coreutils neovim flock
           rm -v -fr -- "$HOME"/{.config,.cache} "$HOME/.local"/{share,state,opt}
           ./layers/darwin/home.sh
           mkdir -p ~/.config/clojure/.cpcache
@@ -112,6 +120,9 @@ jobs:
 
   windows:
     runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
 
     steps:
       - uses: actions/checkout@v5
