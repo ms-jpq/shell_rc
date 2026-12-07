@@ -74,6 +74,19 @@ T.test({ "PHP recognizes both comment styles in REPL responses" }, function()
   }
 end)
 
+T.test({ "Markdown conceals skip fenced code and tables" }, function()
+  syntax("markdown", {
+    "# before", "````markdown", "+ added", "```", "- removed", "`````", "- after",
+    "one | two", "--- | :---:", "cell | > literal", "# after", "+ outside", "~~~markdown", "* nested", "~~~",
+  })
+  for _, row in ipairs { 3, 5 } do
+    T.eq(0, vim.fn.synconcealed(row, 1)[1])
+  end
+  T.eq(0, vim.fn.synconcealed(10, 8)[1])
+  concealed { { row = 1, col = 1, char = "█" }, { row = 7, col = 1, char = "•" }, { row = 11, col = 1, char = "█" } }
+  concealed { { row = 12, col = 1, char = "◆" }, { row = 14, col = 1, char = "✱" } }
+end)
+
 T.test({ "Markdown REPL comments conceal their closing delimiters" }, function()
   syntax("markdown", { "<!-- ordinary -->", "<!-- |", "<!-- | response -->", "<!-- |response -->" })
   concealed {

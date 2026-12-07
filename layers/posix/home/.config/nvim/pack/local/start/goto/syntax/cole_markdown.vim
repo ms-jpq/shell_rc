@@ -1,3 +1,5 @@
+syntax sync fromstart
+
 syntax match mdQuote        "\%(^\s*\|[>|]\s\+\)\@<=\zs>\ze\%(\s\||\%(\s\|$\)\|$\)" conceal cchar=┃
 syntax match mdMachineQuote "\(>\s*\)\@<=|" conceal cchar=┇
 
@@ -29,3 +31,8 @@ syntax match mdH3 '^\s*\zs#\{3}\ze ' contains=mdH3Hash
 
 syntax match mdH4Hash "#" contained conceal cchar=░
 syntax match mdH4 '^\s*\zs#\{4}\ze ' contains=mdH4Hash
+
+syntax region mdFencedCode start="^\s*\z(`\{3,}\)[^`]*$" end="^\s*\z1`*\s*$" keepend contains=TOP,mdDash,mdPlus,mdFencedCode
+syntax region mdFencedCode start="^\s*\z(\~\{3,}\).*" end="^\s*\z1\~*\s*$" keepend contains=TOP,mdDash,mdPlus,mdFencedCode
+
+syntax region mdTable start="^[^|]*|.*\n\s*|\=\s*:\=-\+:\=\s*\%(|\s*:\=-\+:\=\s*\)*|\=\s*$" end="^[^|]*$"me=s-1 keepend

@@ -104,6 +104,7 @@ local invoke = function(entry, timeout)
         NVIM_TEST_CASE = entry.name,
         NVIM_TEST_WORKER = "1",
         NVIM_TEST_RUNNER = vim.fs.joinpath(root, "test.lua"),
+        NVIM_TEST_SITE = vim.fs.joinpath(vim.fn.stdpath "data", "site"),
         XDG_CONFIG_HOME = vim.fs.joinpath(directory, "config"),
         XDG_CACHE_HOME = vim.fs.joinpath(directory, "cache"),
         XDG_DATA_HOME = vim.fs.joinpath(directory, "data"),
