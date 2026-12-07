@@ -1,9 +1,5 @@
 local lib = require "goto.lib"
 
-if vim.g.markdown_queries_loaded then
-  return
-end
-
 local query_string = function(name)
   local files = vim.treesitter.query.get_files("markdown", name)
   local lines = vim.iter(files):map(vim.fn.readfile):flatten():totable()
@@ -22,5 +18,3 @@ do
   highlights = string.gsub(highlights, '%(#set! conceal_lines ""%)', "")
   vim.treesitter.query.set("markdown", "highlights", highlights)
 end
-
-vim.g.markdown_queries_loaded = true

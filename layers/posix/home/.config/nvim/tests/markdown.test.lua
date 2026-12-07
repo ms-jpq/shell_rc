@@ -6,7 +6,6 @@ end
 
 local markdown = function(lines)
   vim.opt.runtimepath:prepend(vim.fs.joinpath(T.root, "after"))
-  vim.cmd.filetype "plugin on"
   require "go.treesitter"
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
   vim.bo.filetype = "markdown"
