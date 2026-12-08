@@ -27,7 +27,7 @@ do
     if active then
       vim.treesitter.stop(buf)
       vim.b[buf].ts_resume_after = vim.uv.hrtime() + retry_delay
-    elseif vim.b[buf].ts_resume_after == retry then
+    elseif retry and vim.b[buf].ts_resume_after == retry then
       vim.b[buf].ts_resume_after = nil
       vim.treesitter.start(buf)
     end
@@ -41,32 +41,31 @@ do
       t0 = vim.uv.hrtime()
     end,
     on_win = function(_, _, buf)
-      buffer = (buffer == nil or buffer == buf) and buf or false
+      if buffer == nil then
+        buffer = buf
+      elseif buffer ~= buf then
+        buffer = false
+      end
       return false
     end,
     on_end = function()
-      local buf = buffer
-      if not buf then
+      if not buffer then
         return
       end
-      local active = vim.treesitter.highlighter.active[buf]
       local t1 = vim.uv.hrtime()
+      local active = vim.treesitter.highlighter.active[buffer]
+      local retry = vim.b[buffer].ts_resume_after
+      local was_slow = vim.b[buffer].ts_slow_redraw
+
       local over_budget = t1 - t0 >= redraw_budget
-      if active then
-        local state = vim.b[buf]
-        if state.ts_slow_redraw then
-          state.ts_slow_redraw = nil
-          if over_budget then
-            toggle(buf, active)
-          end
-        elseif over_budget then
-          state.ts_slow_redraw = true
-        end
-      elseif not over_budget then
-        local retry = vim.b[buf].ts_resume_after
-        if retry and t1 >= retry then
-          toggle(buf, nil, retry)
-        end
+      local pause = active and over_budget and was_slow
+      local resume = not active and not over_budget and retry and t1 >= retry
+
+      if active and (was_slow or over_budget) then
+        vim.b[buffer].ts_slow_redraw = over_budget and not was_slow
+      end
+      if pause or resume then
+        toggle(buffer, active, retry)
       end
     end,
   })

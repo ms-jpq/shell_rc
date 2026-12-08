@@ -31,10 +31,11 @@ T.test({ "Tree-sitter stops only after repeated slow redraws attributable to one
     now = now + ms * 1e6
     provider.on_end()
   end
-  redraw(200, { buf, other })
+  redraw(200, { buf, other, buf })
+  T.eq(nil, vim.b[buf].ts_slow_redraw)
   redraw(200, { buf })
-  redraw(5, { buf })
-  redraw(200, { buf })
+  redraw(99, { buf })
+  redraw(100, { buf })
   async.scheduled()
   assert(active[buf])
   redraw(5, { other })
