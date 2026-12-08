@@ -128,7 +128,7 @@ RW_BIND=(
   "$XDG_DATA_HOME/pnpm"
 )
 
-if [[ -n ${TMPDIR:-} && $TMPDIR != /tmp ]]; then
+if [[ -n ${TMPDIR:-} ]] && [[ $TMPDIR != /tmp ]]; then
   RW_BIND+=("$TMPDIR")
 fi
 

@@ -15,8 +15,11 @@ _less=(
   --wheel-lines=3
 )
 export -- PAGER='less'
+# TODO: ubuntu 24, use --no-vbell
+export -- LESS_TERMCAP_vb='$<0>'
 printf -v LESS -- '%q ' "${_less[@]}"
 unset -- _less
+
 # shellcheck disable=SC2154
 export -- LESS LESSHISTFILE="$XDG_STATE_HOME/shell_history/less"
 export -- TIME_STYLE='long-iso'

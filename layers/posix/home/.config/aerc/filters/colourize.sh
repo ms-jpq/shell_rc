@@ -3,6 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
+PATH="$PATH:${HOMEBREW_PREFIX:-/opt/homebrew}/opt/aerc/libexec/aerc/filters"
 COLUMNS=${COLUMNS:-"$(stty size < /dev/tty | cut -d ' ' -f 2)"}
 MAX=128
 
