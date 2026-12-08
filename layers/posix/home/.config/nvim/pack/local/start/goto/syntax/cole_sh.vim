@@ -1,5 +1,4 @@
-syntax match shShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match shShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#shebang()
 
 syntax match shOpen "^\s*\zs\<\%(do\|then\)\>" conceal cchar=⌈
 syntax match shOpenSep ';\ze\s*\<\%(do\|then\)\>' conceal nextgroup=shOpen skipwhite
@@ -10,5 +9,4 @@ syntax match shDone "^\s*\zs\<done\>" conceal cchar=⌋
 syntax match shEsac "^\s*\zs\<esac\>" conceal cchar=⌋
 syntax match shFi "^\s*\zs\<fi\>" conceal cchar=⌋
 
-syntax match shCommentEdge  '^\s*\zs#\ze!\@!' conceal cchar=│
-syntax match shReplResponse '^\s*\zs#\s*|' conceal cchar=┇
+call cole#line('#!\@!', 0)

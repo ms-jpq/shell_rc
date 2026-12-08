@@ -1,2 +1,1 @@
-syntax match vimCommentEdge  '^\s*\zs"' conceal cchar=│
-syntax match vimReplResponse '^\s*\zs"\s*|' conceal cchar=┇
+call cole#line('"', 0)

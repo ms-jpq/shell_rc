@@ -1,9 +1,9 @@
-syntax match rubyShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match rubyShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#block('rubyDocumentation', '^=begin\ze\%(\s\|$\)', '^=end\ze\%(\s\|$\)', 'rubyTodo')
 
-syntax match rubyReq '^\s*\zs\<require\>' conceal cchar=←
+call cole#shebang()
+
+call cole#import('require', '←')
 
 syntax match rubyEnd "^\s*\zs\<end\>" conceal cchar=⌋
 
-syntax match rubyCommentEdge  '^\s*\zs#\ze!\@!' conceal cchar=│
-syntax match rubyReplResponse '^\s*\zs#\s*|' conceal cchar=┇
+call cole#line('#!\@!', 0)

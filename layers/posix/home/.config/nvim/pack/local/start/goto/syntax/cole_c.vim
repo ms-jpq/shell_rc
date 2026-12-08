@@ -1,12 +1,6 @@
-syntax match cShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match cShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#slash_star('cComment')
+call cole#line('//')
+
+call cole#shebang()
 
 syntax match cInclude '^\s*\zs#include\>' conceal cchar=↓
-
-syntax match cCommentEdge  '^\s*\zs//' conceal cchar=│
-syntax match cReplResponse '^\s*\zs//\s*|' conceal cchar=┇
-
-syntax match cBlockCommentEdge '^\s*\/\@<!\zs\*\/\@!' conceal cchar=│
-
-syntax match cBlockCommentOpen '^\s*\zs\/\*' conceal cchar=┌
-syntax match cBlockCommentClose '^\s*\zs\*\/' conceal cchar=└

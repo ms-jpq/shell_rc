@@ -1,7 +1,12 @@
-syntax match fsShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match fsShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#shebang()
 
-syntax match fsOpen '^\s*\zs\<open\>' conceal cchar=↓
+call cole#import('open')
 
-syntax match fsCommentEdge  '^\s*\zs//' conceal cchar=│
-syntax match fsReplResponse '^\s*\zs//\s*|' conceal cchar=┇
+call cole#block('fsComment', '(\*', '\*)', 'nested')
+call cole#line('//')
+if !exists('b:current_syntax')
+  syntax region fsString start=+"+ skip=+\\.+ end=+"+
+  syntax region fsVerbatimString start=+@"+ skip=+""+ end=+"+
+  syntax region fsTripleString start=+"""+ end=+"""+
+  highlight default link fsComment Comment
+endif

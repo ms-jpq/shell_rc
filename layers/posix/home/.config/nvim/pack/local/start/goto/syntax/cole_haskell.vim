@@ -1,7 +1,5 @@
-syntax match hsShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match hsShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#block('hsBlockComment', '{-#\@!', '-}', 'nested', 'hsTodo')
+call cole#line('--')
+call cole#shebang()
 
-syntax match hsImport '^\s*\zs\<import\>' conceal cchar=↓
-
-syntax match hsCommentEdge  '^\s*\zs--' conceal cchar=│
-syntax match hsReplResponse '^\s*\zs--\s*|' conceal cchar=┇
+call cole#import()

@@ -6,6 +6,7 @@ end
 
 local markdown = function(lines)
   vim.opt.runtimepath:prepend(vim.fs.joinpath(T.root, "after"))
+  vim.cmd.filetype "plugin on"
   require "go.treesitter"
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
   vim.bo.filetype = "markdown"
@@ -42,8 +43,19 @@ end
 
 T.test({ "Markdown table cells are plain and borders retain box drawing" }, function()
   markdown {
-    "`<text>`", "", "| Dog | Input |", "| :--- | :---: |", "| Pip | `<text>` |", "| Fern | **sit** |", "",
-    "```markdown", "# Title", "**sit**", "```", "", "`<text>`",
+    "`<text>`",
+    "",
+    "| Dog | Input |",
+    "| :--- | :---: |",
+    "| Pip | `<text>` |",
+    "| Fern | **sit** |",
+    "",
+    "```markdown",
+    "# Title",
+    "**sit**",
+    "```",
+    "",
+    "`<text>`",
   }
   for _, check in ipairs {
     { 1, 1, "markdown_inline/markup.raw", { "" } },

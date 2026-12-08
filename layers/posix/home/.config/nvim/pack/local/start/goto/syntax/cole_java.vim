@@ -1,12 +1,6 @@
-syntax match javaShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match javaShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#slash_star()
+call cole#line('//')
 
-syntax match javaImport '^\s*\zs\<import\>' conceal cchar=↓
+call cole#shebang()
 
-syntax match javaCommentEdge  '^\s*\zs//' conceal cchar=│
-syntax match javaReplResponse '^\s*\zs//\s*|' conceal cchar=┇
-
-syntax match javaBlockCommentEdge '^\s*\/\@<!\zs\*\/\@!' conceal cchar=│
-
-syntax match javaBlockCommentOpen '^\s*\zs\/\*' conceal cchar=┌
-syntax match javaBlockCommentClose '^\s*\zs\*\/' conceal cchar=└
+call cole#import()

@@ -1,7 +1,5 @@
-syntax match rShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match rShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#shebang()
 
-syntax match rReq '^\s*\zs\<require\>' conceal cchar=↓
+call cole#import('require')
 
-syntax match rCommentEdge  '^\s*\zs#\ze!\@!' conceal cchar=│
-syntax match rReplResponse '^\s*\zs#\s*|' conceal cchar=┇
+call cole#line('#!\@!', 0)

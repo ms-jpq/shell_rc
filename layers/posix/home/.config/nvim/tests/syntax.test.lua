@@ -3,6 +3,7 @@ local T = require "tests.lib"
 local syntax = function(language, lines)
   vim.cmd.enew { bang = true }
   vim.cmd.syntax "clear"
+  vim.bo.filetype = language
   vim.wo.conceallevel = 2
   vim.api.nvim_buf_set_lines(0, 0, -1, true, lines)
   vim.cmd.source(vim.fs.joinpath(T.root, "pack/local/start/goto/syntax", "cole_" .. language .. ".vim"))
@@ -123,6 +124,59 @@ T.test({ "Markdown recognizes machine quotes with or without spaces and inside n
     T.eq("mdMachineQuote", vim.fn.synIDattr(vim.fn.synID(position[1], position[2], 1), "name"))
   end
 end)
+
+for _, language in ipairs {
+  "c",
+  "cpp",
+  "dart",
+  "go",
+  "java",
+  "javascript",
+  "javascriptreact",
+  "kotlin",
+  "nix",
+  "php",
+  "rust",
+  "scala",
+  "swift",
+  "typescript",
+  "typescriptreact",
+} do
+  T.test({ language .. " conceals block markers only inside comments" }, function()
+    syntax(language, {
+      language == "php" and "<?php" or "",
+      '  "/* dog */"',
+      "  *ptr",
+      "  /*",
+      "   * dog",
+      "   */",
+      language == "nix" and "  #  /*" or "  // /*",
+      "  *ptr",
+    })
+    concealed {
+      { row = 4, col = 3, char = "┌" },
+      { row = 5, col = 4, char = "│" },
+      { row = 6, col = 4, char = "└" },
+    }
+    for _, pos in ipairs { { 2, 4 }, { 2, 11 }, { 3, 3 }, { 7, 6 }, { 8, 3 } } do
+      T.eq(0, vim.fn.synconcealed(pos[1], pos[2])[1], pos)
+    end
+  end)
+end
+
+for _, language in ipairs { "dart", "kotlin", "rust", "scala", "swift" } do
+  T.test({ language .. " preserves nested block comment boundaries" }, function()
+    syntax(language, { "/* outer", " /* inner */", " * outer", " */", " *ptr" })
+    concealed {
+      { row = 1, col = 1, char = "┌" },
+      { row = 2, col = 2, char = "┌" },
+      { row = 2, col = 11, char = "└" },
+      { row = 3, col = 2, char = "│" },
+      { row = 4, col = 2, char = "└" },
+    }
+    T.eq(0, vim.fn.synconcealed(5, 2)[1])
+  end)
+end
 
 for _, language in ipairs { "javascript", "typescript", "javascriptreact", "typescriptreact" } do
   T.test({ language .. " conceals JSDoc boundaries without changing comment-like strings" }, function()

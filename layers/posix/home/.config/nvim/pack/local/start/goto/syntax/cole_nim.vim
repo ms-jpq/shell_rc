@@ -1,7 +1,11 @@
-syntax match nimShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match nimShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#shebang()
 
-syntax match nimImport '^\s*\zs\<import\>' conceal cchar=↓
+call cole#import()
 
-syntax match nimCommentEdge  '^\s*\zs#' conceal cchar=│
-syntax match nimReplResponse '^\s*\zs#\s*|' conceal cchar=┇
+call cole#block('nimBlockComment', '#\[', '\]#', 'nested')
+call cole#line('#\%(!\|\[\)\@!')
+if !exists('b:current_syntax')
+  syntax region nimString start=+"+ skip=+\\.+ end=+"+
+  syntax region nimTripleString start=+"""+ end=+"""+
+  highlight default link nimBlockComment Comment
+endif

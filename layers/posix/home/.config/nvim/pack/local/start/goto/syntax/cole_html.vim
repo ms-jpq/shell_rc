@@ -1,0 +1,1 @@
+call cole#block('htmlComment', '<!--', '-->')

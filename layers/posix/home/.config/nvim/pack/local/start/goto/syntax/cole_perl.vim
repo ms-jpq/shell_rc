@@ -1,8 +1,6 @@
-syntax match perlShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match perlShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#shebang()
 
-syntax match perlReq '^\s*\zs\<require\>' conceal cchar=↓
-syntax match perlUse '^\s*\zs\<use\>' conceal cchar=↓
+call cole#import('require')
+call cole#import('use')
 
-syntax match perlCommentEdge  '^\s*\zs#\ze!\@!' conceal cchar=│
-syntax match perlReplResponse '^\s*\zs#\s*|' conceal cchar=┇
+call cole#line('#!\@!', 0)

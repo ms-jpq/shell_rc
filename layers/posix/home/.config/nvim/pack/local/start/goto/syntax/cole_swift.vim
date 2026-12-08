@@ -1,12 +1,6 @@
-syntax match swiftShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match swiftShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#slash_star('swiftComment', 'nested')
+call cole#line('//')
 
-syntax match swiftImport '^\s*\zs\<import\>' conceal cchar=↓
+call cole#shebang()
 
-syntax match swiftCommentEdge  '^\s*\zs//' conceal cchar=│
-syntax match swiftReplResponse '^\s*\zs//\s*|' conceal cchar=┇
-
-syntax match swiftBlockCommentEdge '^\s*\/\@<!\zs\*\/\@!' conceal cchar=│
-
-syntax match swiftBlockCommentOpen '^\s*\zs\/\*' conceal cchar=┌
-syntax match swiftBlockCommentClose '^\s*\zs\*\/' conceal cchar=└
+call cole#import()

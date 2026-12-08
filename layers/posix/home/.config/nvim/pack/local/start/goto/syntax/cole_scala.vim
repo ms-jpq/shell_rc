@@ -1,12 +1,6 @@
-syntax match scalaShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match scalaShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#slash_star('scalaMultilineComment', 'nested')
+call cole#line('//')
 
-syntax match scalaImport '^\s*\zs\<import\>' conceal cchar=↓
+call cole#shebang()
 
-syntax match scalaCommentEdge  '^\s*\zs//' conceal cchar=│
-syntax match scalaReplResponse '^\s*\zs//\s*|' conceal cchar=┇
-
-syntax match scalaBlockCommentEdge '^\s*\/\@<!\zs\*\/\@!' conceal cchar=│
-
-syntax match scalaBlockCommentOpen '^\s*\zs\/\*' conceal cchar=┌
-syntax match scalaBlockCommentClose '^\s*\zs\*\/' conceal cchar=└
+call cole#import()

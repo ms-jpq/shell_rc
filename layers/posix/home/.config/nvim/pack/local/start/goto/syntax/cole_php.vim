@@ -1,15 +1,8 @@
-syntax match phpShebangHash '\%1l^#\ze!' conceal cchar=‼
-syntax match phpShebangBang '\%1l\(^#\)\@<=!' conceal cchar= 
+call cole#slash_star('phpComment', 'contained', 'phpTodo')
+call cole#line('//')
+call cole#line('#\%(!\|\[\)\@!')
 
-syntax match phpReq '^\s*\zs\<include\>' conceal cchar=↓
-syntax match phpReq '^\s*\zs\<require\>' conceal cchar=↓
+call cole#shebang()
 
-syntax match phpCommentEdge       '^\s*\zs#\ze!\@!' conceal cchar=│
-syntax match phpCommentEdgeSlash  '^\s*\zs//' conceal cchar=│
-syntax match phpReplResponseHash  '^\s*\zs#\s*|' conceal cchar=┇
-syntax match phpReplResponseSlash '^\s*\zs//\s*|' conceal cchar=┇
-
-syntax match phpBlockCommentEdge '^\s*\/\@<!\zs\*\/\@!' conceal cchar=│
-
-syntax match phpBlockCommentOpen '^\s*\zs\/\*' conceal cchar=┌
-syntax match phpBlockCommentClose '^\s*\zs\*\/' conceal cchar=└
+call cole#import('include')
+call cole#import('require')
