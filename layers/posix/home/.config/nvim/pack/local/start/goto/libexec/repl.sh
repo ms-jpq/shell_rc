@@ -157,7 +157,7 @@ AWK
 
   {
     "${PRINT_CONTEXT[@]}" < "$REPL_FILE_NAME"
-    if ((RANDOM % 16 == 0)); then
+    if ((RANDOM % 8 == 0)); then
       tee <<- EOF
 
 <system-reminder>
