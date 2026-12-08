@@ -67,7 +67,8 @@ T.test({ "Markdown table cells are plain and borders retain box drawing" }, func
   end
 end)
 
-for _, case in ipairs {
+---@type [string, string, integer, string][]
+local fences = {
   { "diff", "- In prose, `<text>` is inline code.", 5, "diff.minus" },
   { "lua", "local dog = 1", 13, "number" },
   { "python", "dog = 1", 7, "number" },
@@ -76,7 +77,8 @@ for _, case in ipairs {
   { "go", "package main\nconst dog = 1", 13, "number" },
   { "json", '{"dog":1}', 8, "number" },
   { "c", "int dog = 1;", 11, "number" },
-} do
+}
+for _, case in ipairs(fences) do
   local lang, code, column, group = unpack(case)
   if vim.treesitter.language.add(lang) then
     T.test({ "Markdown fence highlights " .. lang .. " and resumes prose" }, function()

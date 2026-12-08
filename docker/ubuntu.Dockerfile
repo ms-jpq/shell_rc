@@ -16,6 +16,7 @@ RUN apt-get update && \
 WORKDIR /srv
 COPY . /srv
 
+# hadolint ignore=SC2114
 RUN PYTHONPYCACHEPREFIX=/tmp ./main.sh localhost && \
   apt-get clean && \
   rm -rf -- /srv/* /var/lib/apt/lists/* /var/tmp/* /tmp/* /root/.cache/initd/* /root/.cache/pip/*

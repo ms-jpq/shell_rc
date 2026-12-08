@@ -1,0 +1,7 @@
+(version 1)
+
+(allow file-read*
+  (subpath "/usr/local"))
+
+(allow file-read* file-map-executable
+  (subpath "/opt/homebrew"))

@@ -19,8 +19,9 @@ if (!is_dir($home)) {
 }
 assert(file_put_contents(join(DIRECTORY_SEPARATOR, array: [$home, "composer.json"]), data: $json));
 
+$phar = dirname(PHP_BINARY) . DIRECTORY_SEPARATOR . "composer.phar";
 $composer = [
-    "composer",
+    ...(PHP_OS_FAMILY === "Windows" && is_file($phar) ? [PHP_BINARY, $phar] : ["composer"]),
     "--no-scripts",
     "--no-plugins",
     "--no-interaction",

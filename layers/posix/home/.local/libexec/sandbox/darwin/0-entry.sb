@@ -17,13 +17,11 @@
   (subpath "/usr/bin")
   (subpath "/usr/lib")
   (subpath "/usr/libexec")
-  (subpath "/usr/local")
   (subpath "/usr/sbin"))
 
 (allow file-read* file-map-executable
   (subpath "/Applications")
-  (subpath "/Library/Developer/CommandLineTools")
-  (subpath "/opt/homebrew"))
+  (subpath "/Library/Developer/CommandLineTools"))
 
 ;; ---- ---- ---- ----
 

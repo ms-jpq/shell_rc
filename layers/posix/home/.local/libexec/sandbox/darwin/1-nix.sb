@@ -1,0 +1,8 @@
+(version 1)
+
+(allow file-read*
+  (subpath "/nix/var/nix/daemon-socket")
+  (subpath "/nix/var/nix/profiles"))
+
+(allow file-read* file-map-executable
+  (subpath "/nix/store"))

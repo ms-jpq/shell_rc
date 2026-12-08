@@ -32,6 +32,7 @@ for _, case in ipairs {
   { "kotlin", "//" },
   { "lua", "--" },
   { "nim", "#" },
+  { "nix", "#" },
   { "perl", "#" },
   { "python", "#" },
   { "r", "#" },
@@ -76,14 +77,31 @@ end)
 
 T.test({ "Markdown conceals skip fenced code and tables" }, function()
   syntax("markdown", {
-    "# before", "````markdown", "+ added", "```", "- removed", "`````", "- after",
-    "one | two", "--- | :---:", "cell | > literal", "# after", "+ outside", "~~~markdown", "* nested", "~~~",
+    "# before",
+    "````markdown",
+    "+ added",
+    "```",
+    "- removed",
+    "`````",
+    "- after",
+    "one | two",
+    "--- | :---:",
+    "cell | > literal",
+    "# after",
+    "+ outside",
+    "~~~markdown",
+    "* nested",
+    "~~~",
   })
   for _, row in ipairs { 3, 5 } do
     T.eq(0, vim.fn.synconcealed(row, 1)[1])
   end
   T.eq(0, vim.fn.synconcealed(10, 8)[1])
-  concealed { { row = 1, col = 1, char = "█" }, { row = 7, col = 1, char = "•" }, { row = 11, col = 1, char = "█" } }
+  concealed {
+    { row = 1, col = 1, char = "█" },
+    { row = 7, col = 1, char = "•" },
+    { row = 11, col = 1, char = "█" },
+  }
   concealed { { row = 12, col = 1, char = "◆" }, { row = 14, col = 1, char = "✱" } }
 end)
 

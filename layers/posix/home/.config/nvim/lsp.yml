@@ -22,6 +22,8 @@ yamlls:
 
 taplo:
 
+nixd:
+
 typos_lsp:
   init_options:
     diagnosticSeverity: Information

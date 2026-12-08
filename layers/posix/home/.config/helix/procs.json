@@ -23,6 +23,7 @@
     "ltex-plus.sh": [],
     "lua-ls.lua": [],
     "marksman.sh": [],
+    "nix-tools.nix": [],
     "omnisharp.fsx": [],
     "perlcritic.pl": [],
     "prolog-ls.pro": [],

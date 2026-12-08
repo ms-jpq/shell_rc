@@ -2,5 +2,7 @@
 
 (import (string-append (param "PROFILES") "/0-entry.sb"))
 (import-profile "0-system.sb")
+(import-profile "1-brew.sb")
+(import-profile "1-nix.sb")
 (import-profile "3-confs.sb")
 (import-profile "3-caches.sb")

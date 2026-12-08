@@ -158,6 +158,12 @@
         "command": "run-prettier"
       }
     },
+    "nix": {
+      "formatter": {
+        "args": [],
+        "command": "nixfmt"
+      }
+    },
     "perl": {
       "formatter": {
         "args": ["--indent-columns=2"],
