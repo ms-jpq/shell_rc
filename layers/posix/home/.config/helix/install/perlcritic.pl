@@ -32,7 +32,10 @@ if ( grep { !-f catfile( $lib, 'bin', $_ ) } @names ) {
   $ENV{PERL_MM_USE_DEFAULT} = 1;
   $ENV{PERL5LIB}            = catfile( $lib, 'lib', 'perl5' );
 
-  my @chronic = system( 'which', '--', 'chronic' ) ? () : qw( chronic -- );
+  my @chronic;
+  if ( grep { -x catfile( $_, 'chronic' ) } path() ) {
+    @chronic = ( qw( chronic -- env -- ), "PERL5LIB=$ENV{PERL5LIB}" );
+  }
   system( @chronic, $cpan, '-T', '-i', qw( Perl::Critic Perl::Tidy ) ) == 0
     or croak $CHILD_ERROR;
 

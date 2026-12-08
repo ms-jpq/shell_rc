@@ -34,9 +34,13 @@
 
 - `> !<name>` selects the named directive for the following instruction.
 
-- Apply the directive only to that instruction's response.
+- Directives apply to one response unless they specify a longer scope.
 
 - Ask the user for clarification if the directive is unknown or its meaning is unclear.
+
+### `!so`
+
+- `> !so <instruction>` sets a standing order for subsequent REPL requests in the current document.
 
 ### `!md`
 
