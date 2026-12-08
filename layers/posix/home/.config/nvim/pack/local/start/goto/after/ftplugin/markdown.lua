@@ -11,29 +11,35 @@ do
 end
 
 do
-  local match_var = "__blockquote_match__"
-  local matches = {
-    { "@comment", [[^\s*>[ \t]*\zs|[^\n]*$]] },
-    { "@comment.todo", [[^\s*>[ \t]*|[ \t]*\zs>>>[^\n]*$]] },
+  local ns = vim.api.nvim_create_namespace "goto.markdown.reply"
+  local rules = {
+    { "@comment", [[^\s*>[ \t]*\zs|.*$]] },
+    { "@comment.todo", [[^\s*>[ \t]*|[ \t]*>>>]] },
+    { "@comment.todo", [[^\s*\zs>\ze[ \t]*|[ \t]*>>>]], "┃" },
+    { "@comment.todo", [[^\s*>[ \t]*\zs|\ze[ \t]*>>>]], "┇" },
   }
 
-  local enter = autocmd.buf_win({ buffer = 0 }, function()
-    if not vim.w[match_var] then
-      local acc = {}
-      for priority, match in ipairs(matches) do
-        local group, pattern = unpack(match)
-        table.insert(acc, vim.fn.matchadd(group, pattern, priority))
-      end
-      vim.w[match_var] = acc
-    end
-  end, function()
-    if vim.w[match_var] then
-      for _, id in ipairs(vim.w[match_var]) do
-        vim.fn.matchdelete(id)
-      end
-    end
-    vim.w[match_var] = nil
-  end)
+  vim.api.nvim_set_decoration_provider(ns, {
+    on_win = function(_, _, buf)
+      return vim.bo[buf].filetype == "markdown"
+    end,
+    on_range = function(_, _, buf, first, _, last, end_col)
+      local last_line = last + (end_col > 0 and 1 or 0)
+      for priority, rule in ipairs(rules) do
+        local group, pattern, glyph = unpack(rule)
+        ---@type { lnum: integer, byteidx: integer, text: string }[]
+        local matches = vim.fn.matchbufline(buf, pattern, first + 1, last_line)
 
-  enter()
+        for _, match in ipairs(matches) do
+          vim.api.nvim_buf_set_extmark(buf, ns, match.lnum - 1, match.byteidx, {
+            end_col = match.byteidx + #match.text,
+            hl_group = group,
+            conceal = glyph,
+            priority = vim.hl.priorities.user + priority,
+            ephemeral = true,
+          })
+        end
+      end
+    end,
+  })
 end
