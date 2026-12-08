@@ -2,47 +2,47 @@ local async = require "goto.async"
 local autocmd = require "goto.autocmd"
 local lib = require "goto.lib"
 
-local termstart = async.wrap(function(buf, cmd, cb)
-  local new_buf = vim.api.nvim_create_buf(false, true)
-  vim.bo[new_buf].filetype = "yazi"
-  lib.keepalt_buffer(new_buf)
-  if buf then
-    vim.api.nvim_buf_delete(buf, { force = true })
+local chooser_path = function(tmp)
+  if vim.fn.filereadable(tmp) == 1 then
+    local first = string.match(vim.fn.readblob(tmp), "[^\n]+")
+    if first then
+      return string.match(first, "^search://[^/]*/(.*)$") or first
+    end
   end
-
-  vim.api.nvim_buf_call(
-    new_buf,
-    async(function()
-      local _, code = async.fn.jobstart(cmd, { term = true })
-      if code == 0 and vim.api.nvim_buf_is_valid(new_buf) then
-        vim.api.nvim_buf_delete(new_buf, { force = true })
-      end
-      cb()
-    end)
-  )
-end)
-
-local chooser_path = function(line)
-  return string.match(line, "^search://[^/]*/(.*)$") or line
+  return nil
 end
 
-local spawn_yazi = function(buf, path)
+local spawn_yazi = function(path, previous)
+  local win = vim.api.nvim_get_current_win()
+  local picker = vim.api.nvim_create_buf(false, true)
+  vim.bo[picker].filetype = "yazi"
+  lib.keepalt_buffer(picker)
+
   lib.scope(function(defer)
     local tmp = vim.fn.tempname()
     defer(function()
       vim.fs.rm(tmp, { force = true })
     end)
 
-    termstart(buf, { "yazi", "--chooser-file", tmp, "--", path })
-
-    if vim.fn.filereadable(tmp) == 1 then
-      local selected = vim.fn.readblob(tmp)
-      local parsed = unpack(vim.split(selected, lib.LF, { plain = true, trimempty = true }))
-
-      if parsed then
-        vim.cmd.edit(vim.fn.fnameescape(chooser_path(parsed)))
-      end
+    local _, code = async.fn.jobstart({ "yazi", "--chooser-file", tmp, "--", path }, { term = true })
+    if code ~= 0 or not vim.api.nvim_buf_is_valid(picker) then
+      return
     end
+    if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= picker then
+      vim.api.nvim_buf_delete(picker, { force = true })
+      return
+    end
+
+    vim.api.nvim_win_call(win, function()
+      if previous > 0 and vim.api.nvim_buf_is_valid(previous) then
+        lib.keepalt_buffer(previous)
+      end
+      vim.api.nvim_buf_delete(picker, { force = true })
+      local selected = chooser_path(tmp)
+      if selected then
+        vim.cmd.edit(vim.fn.fnameescape(selected))
+      end
+    end)
   end)
 end
 
@@ -54,7 +54,7 @@ vim.keymap.set(
     if vim.fn.filereadable(path) == 0 then
       path = vim.fn.getcwd()
     end
-    spawn_yazi(nil, path)
+    spawn_yazi(path, vim.api.nvim_get_current_buf())
   end)
 )
 
@@ -63,7 +63,7 @@ vim.keymap.set(
   [[<leader>t]],
   async(function()
     local path = vim.fn.getcwd()
-    spawn_yazi(nil, path)
+    spawn_yazi(path, vim.api.nvim_get_current_buf())
   end)
 )
 
@@ -87,7 +87,8 @@ do
       vim.api.nvim_win_call(
         win,
         async(function()
-          spawn_yazi(args.buf, name)
+          vim.bo[args.buf].bufhidden = "wipe"
+          spawn_yazi(name, vim.fn.bufnr "#")
         end)
       )
     end
