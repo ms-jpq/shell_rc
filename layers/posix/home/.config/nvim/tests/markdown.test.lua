@@ -41,7 +41,7 @@ local captures = function(row, col)
   return groups, conceals
 end
 
-T.test({ "Markdown table cells are plain and borders retain box drawing" }, function()
+T.test({ "Markdown highlights table cells and conceals only their borders" }, function()
   markdown {
     "`<text>`",
     "",
@@ -59,8 +59,11 @@ T.test({ "Markdown table cells are plain and borders retain box drawing" }, func
   }
   for _, check in ipairs {
     { 1, 1, "markdown_inline/markup.raw", { "" } },
+    { 3, 3, "markdown/markup.heading", {} },
     { 4, 4, "markdown/markup.table.separator", { "─" } },
     { 5, 1, "markdown/markup.table.separator", { "│" } },
+    { 5, 9, "markdown_inline/markup.raw", {} },
+    { 6, 10, "markdown_inline/markup.strong", {} },
     { 8, 1, "markdown/markup.raw.block", {} },
     { 8, 4, "markdown/label", {} },
     { 9, 1, "markdown/markup.heading.1", {} },
@@ -72,11 +75,39 @@ T.test({ "Markdown table cells are plain and borders retain box drawing" }, func
     T.eq(true, groups[check[3]], { check, groups })
     T.eq(check[4], conceals, check)
   end
-  for _, pos in ipairs { { 3, 3 }, { 5, 9 }, { 6, 10 } } do
-    local groups, conceals = captures(unpack(pos))
-    T.eq({}, groups, pos)
-    T.eq({}, conceals, pos)
+end)
+
+T.test({ "Markdown keeps every character visible in borderless table cells" }, function()
+  local cell = "[Pip](https://example.org) &amp; <b> *dog*"
+  markdown { "Dog | Input", "--- | ---", "Pip | " .. cell, "*Fern* | [Pip](https://example.org)" }
+  for col = 7, 6 + #cell do
+    local _, conceals = captures(3, col)
+    T.eq({}, conceals, col)
   end
+  T.eq(true, captures(3, 8)["markdown_inline/markup.link.label"])
+  T.eq(true, captures(3, 13)["markdown_inline/markup.link.url"])
+  T.eq(true, captures(3, 6 + #cell - 1)["markdown_inline/markup.italic"])
+  for _, check in ipairs { { 1, "markdown_inline/markup.italic" }, { 11, "markdown_inline/markup.link.label" } } do
+    local groups, conceals = captures(4, check[1])
+    T.eq(true, groups[check[2]])
+    T.eq({}, conceals)
+  end
+end)
+
+T.test({ "Markdown updates inline conceal when a table becomes prose" }, function()
+  markdown { "| Dog |", "| --- |", "| before **sit** after |" }
+  local function check(expected)
+    local groups, conceals = captures(3, 10)
+    T.eq(true, groups["markdown_inline/markup.strong"])
+    T.eq(expected, conceals)
+  end
+  check {}
+  vim.api.nvim_buf_set_lines(0, 1, 2, false, { "" })
+  vim.treesitter.get_parser():parse(true)
+  check { "" }
+  vim.api.nvim_buf_set_lines(0, 1, 2, false, { "| --- |" })
+  vim.treesitter.get_parser():parse(true)
+  check {}
 end)
 
 ---@type [string, string, integer, string][]
