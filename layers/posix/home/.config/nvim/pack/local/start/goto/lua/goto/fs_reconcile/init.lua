@@ -67,6 +67,7 @@ local util = require "goto.fs_reconcile.util"
 
 ---@class FsReconcileChannel: QueueMpsc<FsReconcileEvent>
 ---@field retarget fun(path: string): boolean
+---@field request_flush fun(callback: fun(ok: boolean))
 ---@field prepare_write fun(own: boolean)
 ---@field finish_write fun(): boolean
 
@@ -176,8 +177,13 @@ end
 ---@param observed FsReconcileBase
 ---@param modified boolean
 ---@param now integer
+---@param flush boolean
 ---@return FsReconcileResolution
-local resolve = function(document, value, observed, modified, now)
+local resolve = function(document, value, observed, modified, now, flush)
+  local buffer_is_observed = util.same_buffer(value, observed)
+  if flush and buffer_is_observed then
+    return { type = RESOLUTIONS.SAVE }
+  end
   local base = document.base
   local disk_unchanged = base ~= nil and util.same_buffer(base, observed)
   if disk_unchanged then
@@ -194,7 +200,6 @@ local resolve = function(document, value, observed, modified, now)
   end
   document.remote_at = nil
 
-  local buffer_is_observed = util.same_buffer(value, observed)
   local buffer_is_base = base ~= nil and util.same_buffer(value, base)
 
   if disk_unchanged and buffer_is_observed and not modified then
@@ -275,7 +280,7 @@ local apply_observation = function(buf, chan, document, path, value, target, obs
   vim.bo[buf].modified = not util.same_buffer(target, observed)
   document.base = observed
   document.changedtick = vim.api.nvim_buf_get_changedtick(buf)
-  if vim.bo[buf].modified then
+  if replacement or vim.bo[buf].modified then
     chan.send(retry(0))
   end
   return true
@@ -283,12 +288,18 @@ end
 
 ---@param buf integer
 ---@param chan FsReconcileChannel
+---@param waiters (fun(saved: boolean))[]
 ---@return fun()?
-local start = function(buf, chan)
+local start = function(buf, chan, waiters)
   local mpsc_close = chan.close
   local poller, path
   ---@type FsReconcilePendingWrite?
-  local writing
+  local writing = nil
+
+  chan.request_flush = function(callback)
+    table.insert(waiters, callback)
+    chan.send(retry(0))
+  end
 
   chan.finish_write = function()
     local before = writing
@@ -390,7 +401,8 @@ end
 ---@param buf integer
 ---@param chan FsReconcileChannel
 ---@param close fun()
-local drive = function(buf, chan, close)
+---@param waiters (fun(saved: boolean))[]
+local drive = function(buf, chan, close, waiters)
   ---@type FsReconcileDocument
   local document = new_document(buf, vim.uv.hrtime())
   local path = vim.api.nvim_buf_get_name(buf)
@@ -401,7 +413,17 @@ local drive = function(buf, chan, close)
     return active() and vim.bo[buf].modifiable
   end
 
+  local finish_flush = function(saved)
+    for i = #waiters, 1, -1 do
+      local callback = table.remove(waiters, i)
+      lib.report(callback, saved)
+    end
+  end
+
   lib.scope(function(defer)
+    defer(function()
+      finish_flush(false)
+    end)
     defer(close)
     for event in chan do
       local writing = chan.finish_write()
@@ -416,6 +438,9 @@ local drive = function(buf, chan, close)
           document.changedtick = event.changedtick
         end
       elseif event.type == EVENTS.REBIND then
+        if path ~= event.path then
+          finish_flush(false)
+        end
         path = event.path
         document = new_document(buf, event.at)
       elseif event.type == EVENTS.WRITE then
@@ -443,6 +468,7 @@ local drive = function(buf, chan, close)
       elseif not active() then
         goto continue
       elseif not vim.bo[buf].modifiable then
+        finish_flush(false)
         chan.send(retry(REMOTE_DELAY_MS))
         goto continue
       end
@@ -455,14 +481,23 @@ local drive = function(buf, chan, close)
         document.local_at = vim.bo[buf].modified and now or nil
         chan.send(remote())
         goto continue
-      elseif not observed then
+      end
+
+      local deleted_during_flush = #waiters > 0
+        and observed
+        and not observed.version
+        and document.base
+        and document.base.version
+
+      if not observed or deleted_during_flush then
+        finish_flush(false)
         if state == util.READ.UNSTABLE then
           chan.send(retry(REMOTE_DELAY_MS))
         end
         goto continue
       end
 
-      local resolution = resolve(document, value, observed, vim.bo[buf].modified, now)
+      local resolution = resolve(document, value, observed, vim.bo[buf].modified, now, #waiters > 0)
       if resolution.type == RESOLUTIONS.SYNCED then
         goto continue
       elseif resolution.type == RESOLUTIONS.RETRY then
@@ -480,16 +515,19 @@ local drive = function(buf, chan, close)
         local target = hunks.merge(base, value, observed)
         apply_observation(buf, chan, document, path, value, target, observed)
       elseif resolution.type == RESOLUTIONS.SAVE then
-        if vim.bo[buf].readonly then
+        if vim.bo[buf].readonly and #waiters == 0 then
           goto continue
         end
         local local_sleep = document.local_at and remaining(vim.uv.hrtime(), document.local_at, LOCAL_DELAY_MS) or 0
-        if local_sleep > 0 then
+        if local_sleep > 0 and #waiters == 0 then
           chan.send(retry(local_sleep))
           goto continue
         end
-        local written, after = save(buf, path, document.base or util.empty(buf), editable)
+        local written, after = save(buf, path, observed, editable)
         if not written then
+          if #waiters > 0 and util.unchanged(path, observed) then
+            finish_flush(false)
+          end
           chan.send(retry(LOCAL_DELAY_MS))
           goto continue
         end
@@ -497,6 +535,15 @@ local drive = function(buf, chan, close)
         if active() then
           document.base = after
           document.local_at = nil
+          local flush_complete = #waiters > 0
+            and after
+            and after ~= written
+            and util.unchanged(path, after)
+            and not vim.bo[buf].modified
+
+          if flush_complete then
+            finish_flush(true)
+          end
           chan.send(remote())
         end
       else
@@ -533,12 +580,14 @@ local attach = function(buf)
 
     ---@type FsReconcileChannel
     local chan = queue.mpsc()
-    local close = start(buf, chan)
+    ---@type (fun(saved: boolean))[]
+    local waiters = {}
+    local close = start(buf, chan, waiters)
 
     vim.bo[buf].autoread = close == nil
     if close then
       vim.b[buf][TAG] = chan
-      drive(buf, chan, close)
+      drive(buf, chan, close, waiters)
     end
   end)
 end
@@ -613,3 +662,29 @@ do
     end
   end, { group = lib.group })
 end
+
+local M = {}
+
+do
+  ---@param buf integer
+  ---@return string? error
+  M.flush = function(buf)
+    local chan = get(buf)
+    if chan then
+      local path = vim.api.nvim_buf_get_name(buf)
+      local done = async.future()
+      chan.request_flush(done.resolve)
+      if done.await() or not vim.api.nvim_buf_is_loaded(buf) or vim.api.nvim_buf_get_name(buf) ~= path then
+        return
+      end
+    end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+      vim.cmd [[silent write! ++p]]
+    end)
+    if not ok then
+      return tostring(err)
+    end
+  end
+end
+
+return M

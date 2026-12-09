@@ -1,26 +1,21 @@
 local async = require "goto.async"
 local cmds = require "goto.commands"
 local lib = require "goto.lib"
+local reconcile = require "goto.fs_reconcile"
 
 local M = {}
 
+local ns = vim.api.nvim_create_namespace "goto.repl.selection"
 local exec = assert(unpack(vim.api.nvim_get_runtime_file("libexec/repl.sh", false)))
 
 do
   local tag = "__goto_repl_path__"
-  vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPre" }, {
+  vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPre", "BufFilePost" }, {
     group = lib.group,
     callback = function(args)
-      if args.file ~= "" and not vim.b[args.buf][tag] then
+      if args.event == "BufFilePost" or (args.file ~= "" and not vim.b[args.buf][tag]) then
         vim.b[args.buf][tag] = vim.fs.abspath(args.file)
       end
-    end,
-  })
-
-  vim.api.nvim_create_autocmd("BufFilePost", {
-    group = lib.group,
-    callback = function(args)
-      vim.b[args.buf][tag] = vim.fs.abspath(args.file)
     end,
   })
 
@@ -29,34 +24,61 @@ do
   end
 end
 
-local column = function(buf, row, bytes)
-  local line = unpack(vim.api.nvim_buf_get_lines(buf, row - 1, row, true))
-  return vim.fn.strchars(string.sub(line, 1, bytes)) + 1
+local position = function(buf, row, bytes)
+  local lnum = math.min(row + 1, vim.api.nvim_buf_line_count(buf))
+  local line = unpack(vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, true))
+  local col = vim.fn.strchars(string.sub(line, 1, bytes)) + 1
+  return lnum, string.format("%d:%d", lnum, col)
 end
 
-local selection = function(win, args)
-  local buf = vim.api.nvim_win_get_buf(win)
+local selection = function(args)
+  if not args or args.range == 0 then
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    return { row - 1, col }
+  end
+
   local first, last = vim.fn.getpos "'<", vim.fn.getpos "'>"
-
-  if args and args.range > 0 and args.line1 == first[2] and args.line2 == last[2] then
-    local region = vim.fn.getregionpos(first, last, { type = vim.fn.visualmode(), eol = true })
-    local first, last = unpack(region[1]), unpack(region[#region], 2)
-    local _, lo, col_lo = unpack(first)
-    local _, hi, col_hi = unpack(last)
-    local location = string.format("%d:%d-%d:%d", lo, column(buf, lo, col_lo - 1), hi, column(buf, hi, col_hi))
-    return lo, hi, location
+  if args.line1 ~= first[2] or args.line2 ~= last[2] then
+    return { args.line1 - 1, 0, args.line2 - 1, -1 }
   end
 
-  if args and args.range > 0 then
-    local lo, hi = args.line1, args.line2
-    return lo, hi, string.format("%d:1-%d:%d", lo, hi, column(buf, hi, -1))
-  end
-
-  local row, col = unpack(vim.api.nvim_win_get_cursor(win))
-  return row, row, string.format("%d:%d", row, column(buf, row, col))
+  local region = vim.fn.getregionpos(first, last, { type = vim.fn.visualmode(), eol = true })
+  local _, lo, col_lo = unpack(region[1][1])
+  local _, hi, col_hi = unpack(region[#region][2])
+  return { lo - 1, col_lo - 1, hi - 1, col_hi }
 end
 
-local metadata = function(buf, target, lo, hi, location)
+local with_extmark = function(buf, range, callback)
+  return lib.scope(function(defer)
+    local row, col, end_row, end_col = unpack(range)
+    local mark = vim.api.nvim_buf_set_extmark(buf, ns, row, col, {
+      end_row = end_row,
+      end_col = end_col,
+      end_right_gravity = end_row and true,
+      strict = false,
+    })
+    defer(function()
+      if vim.api.nvim_buf_is_valid(buf) then
+        vim.api.nvim_buf_del_extmark(buf, ns, mark)
+      end
+    end)
+    local path = vim.api.nvim_buf_get_name(buf)
+    if callback(buf) or not vim.api.nvim_buf_is_loaded(buf) or vim.api.nvim_buf_get_name(buf) ~= path then
+      return
+    end
+    local r, c, details = unpack(vim.api.nvim_buf_get_extmark_by_id(buf, ns, mark, { details = true }))
+    if details then
+      local lo, start = position(buf, r, c)
+      if details.end_row then
+        local hi, finish = position(buf, details.end_row, details.end_col)
+        return { lo, hi, start .. "-" .. finish }
+      end
+      return { lo, lo, start }
+    end
+  end)
+end
+
+local metadata = function(buf, lo, hi, location)
   local filename = M.buf_path(buf)
   local paths = vim.iter(vim.fs.parents(filename)):totable()
   table.remove(paths)
@@ -71,9 +93,15 @@ local metadata = function(buf, target, lo, hi, location)
     REPL_PRETTY_NAME = vim.fn.fnamemodify(filename, [[:~]]),
     REPL_SELECT_HI = tostring(hi),
     REPL_SELECT_LO = tostring(lo),
-    REPL_TARGET = target,
   }
 end
+
+local run_script = function(env)
+  local proc = async.system({ exec }, { env = env })
+  async.scheduled()
+  return proc
+end
+
 ---@param buf integer
 ---@param all? boolean
 ---@param env table<string, string>
@@ -84,8 +112,7 @@ local pick = function(buf, all, env)
   end
 
   env.REPL_TARGET = all and "*" or ""
-  local proc = async.system({ exec }, { env = env })
-  async.scheduled()
+  local proc = run_script(env)
   if proc.code ~= 0 or proc.stderr ~= "" then
     vim.notify(proc.stderr .. proc.stdout, vim.log.levels.ERROR)
     return
@@ -99,7 +126,6 @@ local pick = function(buf, all, env)
   if #choices == 0 then
     return nil
   end
-  async.scheduled()
   target = async.ui.select(choices, {
     format_item = function(choice)
       local line = string.gsub(choice, "^[^" .. lib.US .. "]*" .. lib.US, "")
@@ -119,12 +145,12 @@ local run_repl = function(all)
     if vim.api.nvim_buf_get_name(buf) == "" or (buftype ~= "" and buftype ~= "acwrite") then
       return
     end
-    local lo, hi, location = selection(0, args)
-    local env = metadata(buf, "", lo, hi, location)
-
-    vim.api.nvim_buf_call(buf, function()
-      vim.cmd [[silent write! ++p]]
-    end)
+    local range = with_extmark(buf, selection(args), reconcile.flush)
+    if not range then
+      vim.notify([[🚫]], vim.log.levels.ERROR)
+      return
+    end
+    local env = metadata(buf, unpack(range))
 
     local target = pick(buf, all, env)
     if not target then
@@ -132,9 +158,7 @@ local run_repl = function(all)
     end
 
     env.REPL_TARGET = target
-    local proc = async.system({ exec }, { env = env })
-
-    async.scheduled()
+    local proc = run_script(env)
     vim.notify(proc.stdout, vim.log.levels.INFO)
     vim.notify(proc.stderr, vim.log.levels.ERROR)
   end)
