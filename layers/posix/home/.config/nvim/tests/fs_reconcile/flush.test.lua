@@ -1,7 +1,8 @@
 local T = require "tests.lib"
 
 T.test({ "overlapping flushes share a write within each buffer" }, function()
-  local reconcile = require "goto.fs_reconcile"
+  require "goto.fs_reconcile"
+  local worker = require "goto.fs_reconcile.worker"
   local async = require "goto.async"
   local buffers = {}
   local writes, completions = {}, {}
@@ -19,7 +20,7 @@ T.test({ "overlapping flushes share a write within each buffer" }, function()
   end
   vim.cmd [[doautocmd VimEnter]]
   local submit = async(function(buf)
-    T.eq(nil, reconcile.flush(buf))
+    T.eq(nil, worker.flush(buf))
     completions[buf] = completions[buf] + 1
   end)
   for _, buf in ipairs(buffers) do

@@ -19,7 +19,7 @@ T.test({ "file changed shell", timeout = 10000 }, function()
     end,
   })
 
-  vim.b.__fs_reconcile__.close()
+  vim.b.__fs_reconcile__ { type = "close" }
   vim.v.fcs_choice = ""
   vim.api.nvim_exec_autocmds({ "FileChangedShell" }, { buffer = 0 })
   assert(vim.v.fcs_choice == "ask")

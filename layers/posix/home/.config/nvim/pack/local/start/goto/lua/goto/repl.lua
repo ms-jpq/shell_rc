@@ -1,7 +1,7 @@
 local async = require "goto.async"
 local cmds = require "goto.commands"
 local lib = require "goto.lib"
-local reconcile = require "goto.fs_reconcile"
+local worker = require "goto.fs_reconcile.worker"
 
 local M = {}
 
@@ -145,7 +145,7 @@ local run_repl = function(all)
     if vim.api.nvim_buf_get_name(buf) == "" or (buftype ~= "" and buftype ~= "acwrite") then
       return
     end
-    local range = with_extmark(buf, selection(args), reconcile.flush)
+    local range = with_extmark(buf, selection(args), worker.flush)
     if not range then
       vim.notify([[🚫]], vim.log.levels.ERROR)
       return
