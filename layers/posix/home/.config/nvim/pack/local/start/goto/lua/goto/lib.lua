@@ -66,6 +66,18 @@ M.os = {
   sep = M.is_win and [[\]] or [[/]],
 }
 
+do
+  local forward = function(ok, ...)
+    if ok then
+      return ...
+    end
+  end
+
+  M.npcall = vim.npcall or function(fn, ...)
+    return forward(pcall(fn, ...))
+  end
+end
+
 M.report = function(fn, ...)
   local ok, err = xpcall(fn, debug.traceback, ...)
   if not ok then

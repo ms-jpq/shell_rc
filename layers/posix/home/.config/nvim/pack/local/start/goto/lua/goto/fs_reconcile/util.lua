@@ -225,8 +225,8 @@ M.read_file = function(buf, path, base)
     return nil, M.READ.OPAQUE
   end
 
-  local ok, text = pcall(vim.fn.readblob, path)
-  if not ok or type(text) ~= "string" then
+  local text = lib.npcall(vim.fn.readblob, path)
+  if type(text) ~= "string" then
     return nil, M.READ.UNSTABLE
   elseif vim.fn.type(text) == vim.v.t_blob then
     return nil, M.READ.OPAQUE
