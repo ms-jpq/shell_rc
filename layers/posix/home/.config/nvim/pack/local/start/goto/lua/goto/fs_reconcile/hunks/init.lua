@@ -55,7 +55,8 @@ M.apply = function(buf, replacement, mark)
     end
 
     vim.api.nvim_buf_call(buf, function()
-      for index, hunk in vim.iter(replacement.changes):rev():enumerate() do
+      for index = #replacement.changes, 1, -1 do
+        local hunk = replacement.changes[index]
         if index == #replacement.changes then
           if not in_insert then
             vim.opt_local.undolevels = vim.bo.undolevels
