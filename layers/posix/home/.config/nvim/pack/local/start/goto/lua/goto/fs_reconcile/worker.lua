@@ -378,10 +378,10 @@ local reconcile = function(worker)
       return
     end
   end
-  local ok, saved = pcall(vim.api.nvim_buf_call, buf, function()
+  local saved = lib.npcall(vim.api.nvim_buf_call, buf, function()
     return write_observed(worker, observed)
   end)
-  if not ok or not saved then
+  if not saved then
     if #state.waiters > 0 and util.unchanged(path, observed) then
       advance(worker, { type = "finish_flush", saved = false })
     end

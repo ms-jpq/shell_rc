@@ -1,19 +1,5 @@
 local M = {}
 
-do
-  local fn_ref = vim.api.nvim_exec2(
-    [[
-      func s:set_opfunc(val)
-          let &opfunc = a:val
-      endfunc
-
-      echon get(function('s:set_opfunc'), 'name')
-    ]],
-    { output = true }
-  )
-  M.set_opfunc = vim.fn[fn_ref.output]
-end
-
 M.norm = [[<c-\><c-n>]]
 
 M.operator_marks = function(buf, visual_type)

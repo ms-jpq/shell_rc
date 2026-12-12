@@ -1,43 +1,8 @@
 local lib = require "goto.lib"
+local osc52 = require "vim.ui.clipboard.osc52"
 
-local esc = "\027"
 local tmux = vim.env.TMUX
 local ssh = vim.env.SSH_TTY
-
-local osc52 = function(data)
-  local acc = {}
-
-  -- TMUX wrap start
-  if tmux then
-    table.insert(acc, esc .. "Ptmux;")
-  end
-
-  -- TMUX escape `esc`
-  if tmux then
-    table.insert(acc, esc)
-  end
-
-  -- OSC52 start
-  table.insert(acc, esc .. "]52;c;")
-
-  -- OSC52 body
-  table.insert(acc, data)
-
-  -- TMUX escape `esc`
-  if tmux then
-    table.insert(acc, esc)
-  end
-
-  -- OSC52 end
-  table.insert(acc, esc .. [[\]])
-
-  -- TMUX wrap end
-  if tmux then
-    table.insert(acc, esc .. [[\]])
-  end
-
-  return table.concat(acc, "")
-end
 
 local send = function(stdin, ...)
   vim.system({ ... }, { stdin = stdin })
@@ -56,8 +21,7 @@ local copy = function(lines)
   if tmux then
     send(s, "tmux", "load-buffer", "-w", "--", "-")
   elseif ssh then
-    local b = vim.base64.encode(s)
-    vim.api.nvim_chan_send(2, osc52(b))
+    osc52.copy "+" { s }
   elseif vim.fn.has [[mac]] == 1 then
     send(s, "pbcopy")
   elseif vim.fn.has [[unix]] == 1 then
@@ -66,7 +30,6 @@ local copy = function(lines)
 end
 
 local paste = function()
-  -- vim.api.nvim_chan_send(2, osc52("?"))
   if not ssh then
     if vim.fn.has [[mac]] == 1 then
       return recv(false, "pbpaste")

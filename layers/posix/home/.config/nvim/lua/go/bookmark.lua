@@ -1,5 +1,5 @@
 local lib = require "goto.lib"
-local az = "abcdefghijklmnopqrstuvwxyz"
+local ns = vim.api.nvim_create_namespace "abcdefghijklmnopqrstuvwxyz"
 
 local hl = "IncSearch"
 
@@ -11,33 +11,18 @@ local mark_signs = function(args)
 
   local count = vim.api.nvim_buf_line_count(buf)
 
-  local marks = {}
-  for key in string.gmatch(az, [[%w]]) do
-    local big_key = string.upper(key)
-    local b_row = unpack(vim.api.nvim_buf_get_mark(buf, key))
-    local g_row, _, g_buf, _ = unpack(vim.api.nvim_get_mark(big_key, {}))
-
-    if b_row ~= 0 then
-      marks[key] = b_row
-    end
-
-    if g_row ~= 0 and g_buf == buf then
-      marks[big_key] = g_row
-    end
-  end
-
-  local ns = vim.api.nvim_create_namespace(az)
+  local marks = vim.list_extend(vim.fn.getmarklist(buf), vim.fn.getmarklist())
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  for name, row in pairs(marks) do
-    local opts = {
-      sign_text = name,
-      hl_mode = "combine",
-      sign_hl_group = hl,
-      number_hl_group = hl,
-    }
-
-    if row >= 0 and row <= count then
-      vim.api.nvim_buf_set_extmark(buf, ns, row - 1, 0, opts)
+  for _, mark in ipairs(marks) do
+    local name = string.match(mark.mark, "^'([a-zA-Z])$")
+    local mark_buf, row = unpack(mark.pos)
+    if name and mark_buf == buf and row > 0 and row <= count then
+      vim.api.nvim_buf_set_extmark(buf, ns, row - 1, 0, {
+        sign_text = name,
+        hl_mode = "combine",
+        sign_hl_group = hl,
+        number_hl_group = hl,
+      })
     end
   end
 end

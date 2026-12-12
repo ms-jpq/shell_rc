@@ -3,7 +3,6 @@ vim.filetype.add {
     tfstate = "json",
   },
   filename = {
-    [".swcrc"] = "json",
     ["terraform.tfstate.backup"] = "json",
   },
 }
