@@ -153,10 +153,12 @@ local run_repl = function(all)
     local env = metadata(buf, unpack(range))
 
     local target = pick(buf, all, env)
-    if not target then
+    if not target or not vim.api.nvim_buf_is_loaded(buf) then
       return
     end
 
+    local lo, hi = unpack(range)
+    vim.hl.range(buf, ns, "HighlightedyankRegion", { lo - 1, 0 }, { hi - 1, -1 }, { timeout = 200 })
     env.REPL_TARGET = target
     local proc = run_script(env)
     vim.notify(proc.stdout, vim.log.levels.INFO)
