@@ -39,12 +39,17 @@ vim.opt.pumblend = 5
 -- float win transparency
 vim.opt.winblend = 5
 
-vim.api.nvim_create_autocmd({ "TextYankPost" }, {
-  group = lib.group,
-  callback = function()
-    vim.hl.on_yank { higroup = "HighlightedyankRegion" }
-  end,
-})
+do
+  -- TODO: nvim 0.13
+  local hl_op = vim.hl.hl_op or vim.hl.on_yank
+
+  vim.api.nvim_create_autocmd({ "TextYankPost" }, {
+    group = lib.group,
+    callback = function()
+      hl_op { higroup = "HighlightedyankRegion" }
+    end,
+  })
+end
 
 -- preview height
 vim.opt.previewheight = 11
