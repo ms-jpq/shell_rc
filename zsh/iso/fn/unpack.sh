@@ -4,10 +4,10 @@ unpack() {
   local -- FILE="$*"
 
   case "$FILE" in
-  *.tar.bz | *.tar.bz2 | *.tbz | *.tbz2 | *.tar.gz | *.tgz | *.tar.xz | *.txz | *.tar.zst)
-    tar --extract --no-same-owner --file "$FILE"
+  *.tar.bz | *.tar.bz2 | *.tbz | *.tbz2 | *.tar.gz | *.tgz | *.tar.xz | *.txz | *.tar.zst | *.zip | *.vsix | *.jar)
+    bsdtar --extract --no-same-owner --file "$FILE"
     ;;
-  *.7z | *.zip | *.vsix | *.jar)
+  *.7z)
     7zz x -- "$FILE"
     ;;
   *.xz)
