@@ -17,9 +17,9 @@ if [[ -n ${RECURSION:-} ]]; then
     -- "$2"
   )
   TAR=(
-    tar
+    bsdtar
     --extract
-    --gzip
+    --file -
     --directory "$TMP"
     --strip-components 1
   )

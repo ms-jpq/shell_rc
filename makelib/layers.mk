@@ -26,9 +26,7 @@ $(foreach dir,$(DIRS),$(foreach os,$(GOOS),$(eval $(call FS_TEMPLATE,$(os),$(dir
 define TAR_TEMPLATE
 
 $(TMP)/$1.$2.tar: $(TMP)/$1/$2
-	for layer in $$^; do
-		tar -r -C "$$$$layer" -f '$$@' .
-	done
+	bsdtar --create --file '$$@' --directory '$$<' .
 
 tar: $(TMP)/$1.$2.tar
 

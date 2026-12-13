@@ -53,7 +53,7 @@ endif
 
 $(VAR)/bin/shellcheck: | $(VAR)/bin
 	URI='https://github.com/koalaman/shellcheck/releases/latest/download/shellcheck-$(V_SHELLCHECK).$(OS).$(HOSTTYPE).tar.xz'
-	$(CURL) -- "$$URI" | tar --extract --xz --file - --directory '$(VAR)/bin' --strip-components 1 -- 'shellcheck-$(V_SHELLCHECK)/shellcheck'
+	$(CURL) -- "$$URI" | bsdtar --extract --file - --directory '$(VAR)/bin' --strip-components 1 -- 'shellcheck-$(V_SHELLCHECK)/shellcheck'
 	chmod +x '$@'
 
 $(VAR)/bin/hadolint: | $(VAR)/bin
@@ -74,7 +74,7 @@ $(VAR)/bin/stylua: | $(VAR)/bin
 $(VAR)/opt/lua-language-server/bin/lua-language-server: | $(VAR)
 	URI='https://github.com/LuaLS/lua-language-server/releases/latest/download/lua-language-server-$(V_LUALS)-$(OS)-$(LUALS_ARCH).tar.gz'
 	mkdir -v -p -- '$(VAR)/opt/lua-language-server'
-	$(CURL) -- "$$URI" | tar --extract --gzip --file - --directory '$(VAR)/opt/lua-language-server'
+	$(CURL) -- "$$URI" | bsdtar --extract --file - --directory '$(VAR)/opt/lua-language-server'
 
 
 .PHONY: hammerspoon

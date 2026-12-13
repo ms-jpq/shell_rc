@@ -23,7 +23,7 @@ if ! [[ -d $PYRADIO ]]; then
   TMP="$(mktemp -d)"
   LATEST="$("$OPT/initd/libexec/gh-latest.sh" "$TMP" "$REPO")"
   URI="https://github.com/coderholic/pyradio/archive/refs/tags/$LATEST.tar.gz"
-  curl --fail --no-progress-meter -- "$URI" | tar -x -z -C "$TMP"
+  "$OPT/initd/libexec/curl-unpack.sh" "$URI" "$TMP"
   mv -f -- "$TMP/pyradio-"* "$PYRADIO"
 fi
 
