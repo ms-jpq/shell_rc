@@ -4,6 +4,15 @@ local M = {}
 
 M.root = vim.fs.dirname(vim.fs.dirname(string.sub(debug.getinfo(1, "S").source, 2)))
 M.repo = vim.fs.normalize(vim.fs.joinpath(M.root, "../../../../.."))
+
+---@class TestEntry
+---@field name string
+---@field file string
+---@field fn fun()
+---@field timeout integer
+---@field isolate boolean
+
+---@type TestEntry[]
 M.entries = {}
 M.resources = {}
 
@@ -131,7 +140,7 @@ M.nvim = function(options)
     local script = vim.fs.joinpath(M.tempdir(), "main.lua")
     assert(vim.fn.writefile(vim.split(options.code, "\n", { plain = true }), script) == 0)
     local command = string.format(
-      "lua local ok, err = xpcall(function() dofile(%q) end, debug.traceback); if not ok then io.stderr:write(tostring(err)); vim.cmd('cquit 1') else vim.cmd('qa!') end",
+      [[lua local ok, err = xpcall(function() dofile(%q) end, debug.traceback); if not ok then io.stderr:write(tostring(err)); vim.cmd('cquit 1') else vim.cmd('qa!') end]],
       script
     )
     vim.list_extend(argv, { "-c", command })

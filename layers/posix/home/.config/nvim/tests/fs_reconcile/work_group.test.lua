@@ -13,17 +13,17 @@ T.test({ "work group", timeout = 10000 }, function()
     finished = finished + 1
     return result
   end)
-  local tasks = vim
-    .iter({ { "dog", 30 }, { false, 0 }, { "puppy", 10 } })
-    :map(function(args)
-      return function()
-        return async.work(function(value, delay)
-          vim.uv.sleep(delay)
-          return value
-        end, unpack(args))
-      end
-    end)
-    :totable()
+  ---@param args [string|boolean, integer]
+  ---@return fun(): string|boolean
+  local make_task = function(args)
+    return function()
+      return async.work(function(value, delay)
+        vim.uv.sleep(delay)
+        return value
+      end, unpack(args))
+    end
+  end
+  local tasks = vim.iter({ { "dog", 30 }, { false, 0 }, { "puppy", 10 } }):map(make_task):totable()
   local results = async.all(tasks)
   assert(vim.deep_equal(results, { "dog", false, "puppy" }), vim.inspect(results))
   assert(finished == 3)

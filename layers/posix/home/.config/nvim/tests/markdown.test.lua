@@ -29,7 +29,11 @@ end)
 
 local captures = function(row, col)
   local groups, conceals = {}, {}
-  for _, item in ipairs(vim.treesitter.get_captures_at_pos(0, row - 1, col - 1)) do
+  local pos = { row - 1, col - 1 }
+  local get = vim.treesitter.get_captures
+  ---@diagnostic disable-next-line: deprecated
+  local items = get and get(0, pos) or vim.treesitter.get_captures_at_pos(0, unpack(pos))
+  for _, item in ipairs(items) do
     groups[item.lang .. "/" .. item.capture] = true
     local metadata = item.metadata
     local scoped = metadata[item.id] or {}

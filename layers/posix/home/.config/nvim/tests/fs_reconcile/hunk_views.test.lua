@@ -30,12 +30,12 @@ T.test({ "hunk views", timeout = 10000 }, function()
   end
 
   local views = function()
-    return vim
-      .iter(windows)
-      :map(function(win)
-        return vim.api.nvim_win_call(win, vim.fn.winsaveview)
-      end)
-      :totable()
+    ---@param win integer
+    ---@return vim.fn.winsaveview.ret?
+    local save_view = function(win)
+      return vim.api.nvim_win_call(win, vim.fn.winsaveview)
+    end
+    return vim.iter(windows):map(save_view):totable()
   end
 
   local actual = vim.api.nvim_create_buf(true, false)

@@ -48,9 +48,11 @@ local worker = function()
   async.run(function()
     local ok, err = xpcall(function()
       T.load(assert(vim.env.NVIM_TEST_FILE))
-      local entry = vim.iter(T.entries):find(function(candidate)
+      ---@param candidate TestEntry
+      local matches = function(candidate)
         return candidate.name == vim.env.NVIM_TEST_CASE
-      end)
+      end
+      local entry = vim.iter(T.entries):find(matches)
       assert(entry, "unknown worker test: " .. tostring(vim.env.NVIM_TEST_CASE))
       entry.fn()
       async.scheduled()
@@ -147,15 +149,15 @@ local run = function(options)
   for _, file in ipairs(files) do
     T.load(file)
   end
-  local selected = vim
-    .iter(T.entries)
-    :filter(function(entry)
-      return #options.filters == 0
-        or vim.iter(options.filters):any(function(filter)
-          return string.find(entry.name, filter, 1, true) ~= nil
-        end)
-    end)
-    :totable()
+  ---@param entry TestEntry
+  local matches = function(entry)
+    ---@param filter string
+    local contains = function(filter)
+      return string.find(entry.name, filter, 1, true) ~= nil
+    end
+    return #options.filters == 0 or vim.iter(options.filters):any(contains)
+  end
+  local selected = vim.iter(T.entries):filter(matches):totable()
   assert(#selected > 0, "no tests match the selection")
   if options.list then
     for _, entry in ipairs(selected) do

@@ -99,7 +99,7 @@ local repeated_range = function(base_records, patches, index)
   end
 end
 
----@param ranges Iter
+---@param ranges vim.Iter
 ---@return fun(range: { start: integer, finish: integer }?): boolean
 local intersections = function(ranges)
   local current = ranges:next()

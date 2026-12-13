@@ -44,12 +44,12 @@ local mark_positions = function(buf, positions)
     table.insert(ids, vim.api.nvim_buf_set_extmark(buf, namespace, position[1], position[2], { right_gravity = true }))
   end
   return function()
-    return vim
-      .iter(ids)
-      :map(function(id)
-        return vim.api.nvim_buf_get_extmark_by_id(buf, namespace, id, {})
-      end)
-      :totable()
+    ---@param id integer
+    ---@return integer[]
+    local position_for = function(id)
+      return vim.api.nvim_buf_get_extmark_by_id(buf, namespace, id, {})
+    end
+    return vim.iter(ids):map(position_for):totable()
   end
 end
 

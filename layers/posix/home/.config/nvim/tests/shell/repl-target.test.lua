@@ -35,13 +35,13 @@ for _, case in ipairs {
       },
     })
     assert(result.code == 0 and result.signal == 0, result.stderr)
-    local panes = vim
-      .iter(vim.split(result.stdout, "\0", { plain = true, trimempty = true }))
-      :map(function(record)
-        local pane = unpack(vim.split(record, separator, { plain = true }))
-        return pane
-      end)
-      :totable()
+    ---@param record string
+    ---@return string
+    local pane_id = function(record)
+      local pane = unpack(vim.split(record, separator, { plain = true }))
+      return pane
+    end
+    local panes = vim.iter(vim.split(result.stdout, "\0", { plain = true, trimempty = true })):map(pane_id):totable()
     T.eq(case[4], panes)
   end)
 end
