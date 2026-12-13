@@ -2,9 +2,11 @@ local lib = require "goto.lib"
 
 local M = {}
 
----@class FsReconcileHunk
+---@class FsReconcileRange
 ---@field start integer
 ---@field finish integer
+
+---@class FsReconcileHunk : FsReconcileRange
 ---@field records string[]
 
 ---@param text string

@@ -78,7 +78,7 @@ end
 ---@param base_records string[]
 ---@param patches FsReconcileHunk[]
 ---@param index integer
----@return { start: integer, finish: integer }?
+---@return FsReconcileRange?
 local repeated_range = function(base_records, patches, index)
   local hunk = patches[index]
   if not insertion(hunk) then
@@ -99,8 +99,8 @@ local repeated_range = function(base_records, patches, index)
   end
 end
 
----@param ranges vim.Iter
----@return fun(range: { start: integer, finish: integer }?): boolean
+---@param ranges vim.Iter<FsReconcileRange>
+---@return fun(range: FsReconcileRange?): boolean
 local intersections = function(ranges)
   local current = ranges:next()
   return function(range)
@@ -123,6 +123,7 @@ end
 local changes = function(base_records, local_records, remote_records, split_deletions)
   local local_patches = atomize(diff.plan_records(base_records, local_records), split_deletions)
   local remote_patches = atomize(diff.plan_records(base_records, remote_records), split_deletions)
+
   local deleted = intersections(vim.iter(local_patches):filter(function(hunk)
     return #hunk.records == 0
   end))

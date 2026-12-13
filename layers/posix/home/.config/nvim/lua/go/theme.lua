@@ -41,6 +41,7 @@ vim.o.winblend = 5
 
 do
   -- TODO: nvim 0.13
+  ---@diagnostic disable-next-line: deprecated
   local hl_op = vim.hl.hl_op or vim.hl.on_yank
 
   vim.api.nvim_create_autocmd({ "TextYankPost" }, {
