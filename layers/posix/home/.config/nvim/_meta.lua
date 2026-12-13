@@ -4,7 +4,7 @@
 ---@field append? fun(self: vim.Option, value: string|string[])
 ---@field remove? fun(self: vim.Option, value: string|string[])
 
--- TODO: LuaLS cannot resolve nvim 0.13's variadic generics.
+-- TODO: https://github.com/LuaLS/lua-language-server/issues/2119
 ---@class vim.Iter
 ---@field each fun(self: vim.Iter, f: fun(...))
 ---@field map fun(self: vim.Iter, f: fun(...): ...): vim.Iter
