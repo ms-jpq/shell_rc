@@ -21,29 +21,18 @@ msys | cygwin)
   TAR="$SYSTEMROOT/system32/tar.exe"
   ;;
 *)
-  TAR=tar
+  TAR=bsdtar
   ;;
 esac
 
-UNTAR=(
-  "$TAR" -x
-  -p -o -m
-  -C "$DST"
-  -f -
-  "$@"
-)
-
 case "$SRC" in
-*.tar.gz | *.tgz)
-  "${CURL[@]}" -- "$SRC" | "${UNTAR[@]}" -z
-  ;;
-*.tar.xz | *.txz)
-  "${CURL[@]}" -- "$SRC" | "${UNTAR[@]}" -J
+*.tar.gz | *.tgz | *.tar.xz | *.txz)
+  "${CURL[@]}" -- "$SRC" | "$TAR" -xpom -C "$DST" -f - "$@"
   ;;
 *.zip)
   FILE="$DST/$NAME"
   "${CURL[@]}" --output "$FILE" -- "$SRC"
-  unzip -o -d "$DST" "$FILE" "$@"
+  "$TAR" -xf "$FILE" -C "$DST" "$@"
   ;;
 *)
   "${CURL[@]}" --output "$DST/$NAME" -- "$SRC"

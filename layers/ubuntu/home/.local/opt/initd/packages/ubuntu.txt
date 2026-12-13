@@ -105,7 +105,6 @@
 + tree
 + uctags
 + unison
-+ unzip
 + w3m
 + watchexec-cli
 + wget
