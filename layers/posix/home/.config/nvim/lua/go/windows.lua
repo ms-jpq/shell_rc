@@ -1,13 +1,13 @@
 local lib = require "goto.lib"
 
 -- hide background buffers
-vim.opt.hidden = true
+vim.o.hidden = true
 -- reuse buf
 vim.opt.switchbuf:append { "useopen", "usetab" }
 
 -- modern split direction
 -- vim.opt.splitright = true
-vim.opt.splitbelow = true
+vim.o.splitbelow = true
 
 -- move between windows
 for _, key in pairs { "<c-up>", "<c-k>" } do

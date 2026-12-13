@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- nvim -l
 
 local jit = require "jit"
-local run, lib = vim.env.RUN, vim.env.LIB
+local run, lib = assert(vim.env.RUN), assert(vim.env.LIB)
 
 local repo = [[LuaLS/lua-language-server]]
 local base = [[https://github.com/]] .. repo .. [[/releases/latest/download/lua-language-server]]

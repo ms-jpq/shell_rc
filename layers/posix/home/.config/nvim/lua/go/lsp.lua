@@ -1,8 +1,8 @@
 local autocmd = require "goto.autocmd"
 local lib = require "goto.lib"
 
-vim.opt.tagfunc = "v:lua.vim.lsp.tagfunc"
-vim.opt.formatexpr = "v:lua.vim.lsp.formatexpr()"
+vim.o.tagfunc = "v:lua.vim.lsp.tagfunc"
+vim.o.formatexpr = "v:lua.vim.lsp.formatexpr()"
 
 autocmd.vim_enter(function()
   vim.lsp.inlay_hint.enable(true)

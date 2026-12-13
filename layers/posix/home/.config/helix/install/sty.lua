@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- nvim -l
 
 local jit = require "jit"
-local bin = vim.env.BIN
+local bin = assert(vim.env.BIN)
 
 local repo = [[JohnnyMorganz/StyLua]]
 local prefix = [[https://github.com/]] .. repo .. [[/releases/latest/download/stylua]]

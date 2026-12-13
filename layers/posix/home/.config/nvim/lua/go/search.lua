@@ -1,10 +1,10 @@
 local lib = require "goto.lib"
 
 -- offscreen previewing of commands
-vim.opt.inccommand = "split"
+vim.o.inccommand = "split"
 
 -- use ripgrep
-vim.opt.grepprg = [[rg\ --vimgrep]]
+vim.o.grepprg = [[rg\ --vimgrep]]
 
 -- clear hlsearch result
 vim.keymap.set({ "n" }, "<leader>h", function()
@@ -23,7 +23,7 @@ do
     return vim.split(proc.stdout, "\0", { plain = true, trimempty = true })
   end
 
-  vim.opt.findfunc = [[v:lua.Go.findfunc]]
+  vim.o.findfunc = [[v:lua.Go.findfunc]]
 end
 
 -- search without moving

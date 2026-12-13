@@ -1,4 +1,4 @@
-vim.opt.loadplugins = false
+vim.o.loadplugins = false
 vim.g.no_plugin_maps = 1
 
 local man = unpack(vim.api.nvim_get_runtime_file("plugin/man.*", true))

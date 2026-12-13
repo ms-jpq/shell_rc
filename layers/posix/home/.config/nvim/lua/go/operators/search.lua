@@ -61,7 +61,7 @@ do
       local text = selected_text(visual_type)
       local escaped = magic_escape(text)
       vim.fn.setreg("/", [[\V]] .. escaped)
-      vim.opt.hlsearch = true
+      vim.o.hlsearch = true
 
       if kind == "blines" then
         local buf = vim.api.nvim_get_current_buf()

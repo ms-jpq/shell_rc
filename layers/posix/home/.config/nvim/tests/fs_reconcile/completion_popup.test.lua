@@ -5,7 +5,7 @@ T.test({ "reconciliation dismisses only the affected completion popup", timeout 
   local hunks = require "goto.fs_reconcile.hunks"
 
   vim.bo.swapfile = false
-  vim.opt.completeopt = { "menuone", "noselect" }
+  vim.o.completeopt = "menuone,noselect"
   vim.api.nvim_buf_set_lines(0, 0, -1, true, { "do", "tail" })
   vim.api.nvim_win_set_cursor(0, { 1, 2 })
 

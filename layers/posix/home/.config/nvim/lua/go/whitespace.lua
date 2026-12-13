@@ -3,31 +3,25 @@ local lib = require "goto.lib"
 local to = require "go.text_objects"
 
 -- show invisible characters
-vim.opt.list = true
+vim.o.list = true
 vim.opt.listchars = { trail = "·", nbsp = "␣", tab = "→ " }
 
 -- merge spaces on join
-vim.opt.joinspaces = true
+vim.o.joinspaces = true
 
 -- insert spaces instead of tabs
-vim.opt.expandtab = true
+vim.o.expandtab = true
 
 -- smart indentation level
-vim.opt.smarttab = true
+vim.o.smarttab = true
 
 -- copy local indent
-vim.opt.copyindent = true
+vim.o.copyindent = true
 
 -- columns to shift
-vim.opt.shiftwidth = 0
+vim.o.shiftwidth = 0
 
-local set_tabsize = function(tabsize, setter)
-  for _, key in pairs { "tabstop" } do
-    setter[key] = tabsize
-  end
-end
-
-set_tabsize(2, vim.opt)
+vim.o.tabstop = 2
 
 local detect_tabs = function(buf)
   local count = vim.api.nvim_buf_line_count(buf)
@@ -87,7 +81,7 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "FileType" }, {
 
     async.scheduled()
     if vim.api.nvim_buf_is_valid(buf) then
-      set_tabsize(tabsize, vim.bo[buf])
+      vim.bo[buf].tabstop = tabsize
     end
   end),
 })

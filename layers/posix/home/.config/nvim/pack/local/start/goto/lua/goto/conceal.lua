@@ -4,11 +4,11 @@ local lib = require "goto.lib"
 
 do
   local conceal = 2
-  vim.opt.conceallevel = conceal
-  vim.opt.concealcursor = [[nc]]
+  vim.o.conceallevel = conceal
+  vim.o.concealcursor = [[nc]]
 
   local toggle = function()
-    vim.opt.conceallevel = vim.o.conceallevel == 0 and conceal or 0
+    vim.o.conceallevel = vim.o.conceallevel == 0 and conceal or 0
   end
 
   cmds.register { ["toggle-conceal"] = toggle }

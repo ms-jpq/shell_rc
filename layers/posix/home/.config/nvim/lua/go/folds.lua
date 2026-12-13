@@ -1,11 +1,11 @@
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.o.foldmethod = "expr"
+vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 -- use buffer text for folds
-vim.opt.foldtext = ""
+vim.o.foldtext = ""
 
 -- close nested folds above this level
-vim.opt.foldlevel = 9
+vim.o.foldlevel = 9
 
 -- auto open / close folds
 vim.opt.foldopen:append { "insert", "jump" }

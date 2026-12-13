@@ -14,7 +14,7 @@ for _, case in ipairs {
     local stream = assert(io.open(path, "wb"))
     assert(stream:write(case[2]))
     assert(stream:close())
-    vim.opt.fileencodings = { case[3] }
+    vim.o.fileencodings = case[3]
     vim.cmd.edit(path)
     local observed = assert(util.read_file(0, path))
     T.eq(case[4], observed.text)

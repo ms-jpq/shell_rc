@@ -1,43 +1,43 @@
 local lib = require "goto.lib"
 
 -- set terminal title
-vim.opt.title = true
-vim.opt.titlestring = [[「%t」]]
+vim.o.title = true
+vim.o.titlestring = [[「%t」]]
 
 -- use 256 colours
-vim.opt.termguicolors = true
+vim.o.termguicolors = true
 
 -- remove welcome message
 vim.opt.shortmess:append "AIW"
 
 -- always show tabline
-vim.opt.showtabline = 2
+vim.o.showtabline = 2
 
 -- always show issues column
-vim.opt.signcolumn = "yes"
+vim.o.signcolumn = "yes"
 
 -- show line count
-vim.opt.number = true
+vim.o.number = true
 
 -- dont show eob lines
-vim.opt.fillchars = [[eob: ]]
+vim.o.fillchars = [[eob: ]]
 
 -- always show status line
-vim.opt.laststatus = 3
+vim.o.laststatus = 3
 
 -- keep wrapped text indent
-vim.opt.linebreak = true
-vim.opt.breakindent = true
-vim.opt.showbreak = "↳"
+vim.o.linebreak = true
+vim.o.breakindent = true
+vim.o.showbreak = "↳"
 
 -- constant cursor styling
-vim.opt.guicursor = ""
+vim.o.guicursor = ""
 
 -- completion menu transparency
-vim.opt.pumblend = 5
+vim.o.pumblend = 5
 
 -- float win transparency
-vim.opt.winblend = 5
+vim.o.winblend = 5
 
 do
   -- TODO: nvim 0.13
@@ -52,4 +52,4 @@ do
 end
 
 -- preview height
-vim.opt.previewheight = 11
+vim.o.previewheight = 11

@@ -2,7 +2,7 @@ local async = require "goto.async"
 local lib = require "goto.lib"
 
 -- vimdiff options
-vim.opt.diffexpr = ""
+vim.o.diffexpr = ""
 vim.opt.diffopt:append { "followwrap", "algorithm:patience" }
 
 vim.api.nvim_create_autocmd({ "OptionSet" }, {

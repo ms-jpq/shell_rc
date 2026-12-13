@@ -43,7 +43,7 @@ do
     return progress .. " " .. diagnostics .. busy .. lsp_servers .. " " .. classic
   end)()
 
-  vim.opt.statusline = lhs .. " %= " .. rhs
+  vim.o.statusline = lhs .. " %= " .. rhs
 end
 
 do
@@ -75,5 +75,5 @@ do
     return table.concat(vim.iter(sections):totable())
   end
 
-  vim.opt.tabline = [[%!v:lua.Go.tabline()]]
+  vim.o.tabline = [[%!v:lua.Go.tabline()]]
 end

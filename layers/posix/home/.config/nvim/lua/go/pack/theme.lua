@@ -1,11 +1,11 @@
 local lib = require "goto.lib"
 
-vim.opt.background = [[light]]
+vim.o.background = [[light]]
 
 vim.api.nvim_create_autocmd({ "ColorScheme" }, {
   group = lib.group,
   callback = function()
-    vim.opt.background = [[light]]
+    vim.o.background = [[light]]
   end,
 })
 

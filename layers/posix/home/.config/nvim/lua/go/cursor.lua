@@ -10,7 +10,7 @@ do
   vim.opt.virtualedit = vcol
 
   -- show cursor
-  vim.opt.cursorline = true
+  vim.o.cursorline = true
 
   autocmd.insert_mode({}, function()
     vim.w.__column_highlight__ = vim.wo.cursorcolumn

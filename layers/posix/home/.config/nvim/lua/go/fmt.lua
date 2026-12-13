@@ -89,6 +89,6 @@ Go.run_fmt = function()
   return 0
 end
 
-vim.opt.formatexpr = "v:lua.Go.run_fmt()"
+vim.o.formatexpr = "v:lua.Go.run_fmt()"
 
 vim.keymap.set({ "n" }, "gq", Go.run_fmt, { noremap = true, nowait = true })

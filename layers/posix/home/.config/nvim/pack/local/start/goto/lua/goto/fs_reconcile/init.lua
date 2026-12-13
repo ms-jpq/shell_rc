@@ -3,9 +3,9 @@ local autocmd = require "goto.autocmd"
 local lib = require "goto.lib"
 local worker = require "goto.fs_reconcile.worker"
 
-vim.opt.autoread = false
-vim.opt.backup = false
-vim.opt.writebackup = false
+vim.o.autoread = false
+vim.o.backup = false
+vim.o.writebackup = false
 
 do
   vim.api.nvim_create_autocmd({ "QuitPre" }, {
