@@ -13,7 +13,7 @@ case "$1" in
 aerc | autossh | */autossh | nvim | */nvim | socat)
   exit
   ;;
-"$HOME/.local/opt/isomorphic-copy/tmp/python"* | "$HOME/.local/opt/pyradio/venv/bin/python"*)
+"$HOME/.local/opt/isomorphic-copy/tmp/python"*)
   exit
   ;;
 *) ;;
