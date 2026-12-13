@@ -5,7 +5,8 @@
 ---@field remove? fun(self: vim.Option, value: string|string[])
 
 -- TODO: https://github.com/LuaLS/lua-language-server/issues/2119
----@class vim.Iter
+---@class vim.Iter<T>
+---@field next fun(self: vim.Iter<T>): T?
 ---@field each fun(self: vim.Iter, f: fun(...))
 ---@field map fun(self: vim.Iter, f: fun(...): ...): vim.Iter
 ---@field filter fun(self: vim.Iter, f: fun(...): boolean): vim.Iter
