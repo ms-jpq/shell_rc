@@ -1,5 +1,5 @@
 let
-  inherit (import ./layers/nix/home/.local/opt/initd/libexec/channels.nix { }) stable;
+  inherit (import ./layers/nix/home/.local/opt/initd/libexec/channels.nix { }) stable unstable;
 in
 stable.mkShellNoCC {
   packages = with stable; [
@@ -18,10 +18,10 @@ stable.mkShellNoCC {
     jq
     libarchive
     moreutils
-    neovim
     nodejs
     openssh
     python3
     rsync
+    unstable.neovim
   ];
 }

@@ -47,7 +47,7 @@ jobs:
           mkdir -p ~/.config/clojure/.cpcache
 
       - run: |-
-          TOOLS="$(sudo -- nix-shell --pure --run 'printenv -- PATH'):$PATH"
+          TOOLS="$(sudo -- nix-shell --pure --run 'printenv -- PATH')"
           printf -- %s "PATH=$TOOLS:$PATH" >> "$GITHUB_ENV"
 
       - run: make lint

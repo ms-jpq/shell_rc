@@ -8,5 +8,5 @@ NIX_REFRESH := $(if $(filter pkg package.nix,$(MAKECMDGOALS)),noop)
 
 package.nix: $(LOCAL)/nix
 $(LOCAL)/nix: default.nix libexec/channels.nix packages/posix.nix packages/$(OS).nix $(NIX_REFRESH) | /nix
-	$(NIX_BUILD) --out-link '$@' '$<'
+	$(NIX_BUILD) --out-link '$@' -- '$<'
 endif
