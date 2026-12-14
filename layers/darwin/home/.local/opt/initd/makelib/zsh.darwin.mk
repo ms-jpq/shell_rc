@@ -1,6 +1,4 @@
 zsh: $(BIN)/sh
 
-$(BREW_PREFIX)/bin/dash: pkg.posix
-
-$(BIN)/sh: | $(BREW_PREFIX)/bin/dash
-	ln -v -sTnfr -- '$|' '$@'
+$(BIN)/sh: makelib/zsh.darwin.mk | package.nix $(BIN)
+	ln -v -sTnf -- ../nix/bin/dash '$@'

@@ -60,7 +60,7 @@ local edit_file = function(tmp, sentinel, done)
   local expr = string.format([[execute("edit " . fnameescape(%s) . " | norm! G$l")]], filename)
   lib.wait_for(NVIM_SOCK, function()
     show_edit_kitty()
-    lib.run { "/opt/homebrew/bin/nvim", "--server", NVIM_SOCK, "--remote-expr", expr }
+    lib.run { lib.HOME .. "/.local/nix/bin/nvim", "--server", NVIM_SOCK, "--remote-expr", expr }
     lib.wait_for(sentinel, done)
   end)
 end

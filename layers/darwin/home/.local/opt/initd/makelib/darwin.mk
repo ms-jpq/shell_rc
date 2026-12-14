@@ -1,10 +1,13 @@
 .PHONY: sudo
-all: sudo
+
+PAM_REATTACH := /nix/var/nix/profiles/pam-reattach
+$(PAM_REATTACH): libexec/channels.nix | /nix
+	sudo -- /nix/var/nix/profiles/default/bin/nix-build '$<' -A stable.pam-reattach --out-link '$@'
 
 sudo: /etc/pam.d/sudo_local
-/etc/pam.d/sudo_local: ./sudo_local | pkg.posix
+/etc/pam.d/sudo_local: ./sudo_local | $(PAM_REATTACH)
 	sudo -- cp -v -f -- '$<' '$@'
 
-sudo: /etc/resolver
+all: /etc/resolver
 /etc/resolver:
 	sudo -- mkdir -p -- '$@'

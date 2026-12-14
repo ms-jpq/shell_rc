@@ -12,10 +12,11 @@
     <key>EnvironmentVariables</key>
     <dict>
       <key>PATH</key>
-      <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+      <string
+      >${HOME}/.local/nix/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>
     <key>Program</key>
-    <string>/opt/homebrew/bin/gpg-agent</string>
+    <string>${HOME}/.local/nix/bin/gpg-agent</string>
     <key>ProgramArguments</key>
     <array>
       <string>--batch</string>

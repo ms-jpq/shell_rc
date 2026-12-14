@@ -3,4 +3,5 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-exec -- gdu-go "$@"
+export -- SASL_PATH="$HOME/.local/nix/lib/sasl2"
+exec -- "$HOME/.local/nix/bin/mbsync" "$@"

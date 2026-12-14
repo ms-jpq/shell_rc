@@ -8,9 +8,8 @@
     <key>EnvironmentVariables</key>
     <dict>
       <key>PATH</key>
-      <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-      <key>SASL_PATH</key>
-      <string>/opt/homebrew/opt/cyrus-sasl/lib/sasl2:/opt/homebrew/opt/cyrus-sasl-xoauth2/lib/sasl2</string>
+      <string
+      >${HOME}/.local/nix/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>
     <key>Program</key>
     <string>${HOME}/.local/opt/isync/launched.sh</string>

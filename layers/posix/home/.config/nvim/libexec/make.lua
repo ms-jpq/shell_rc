@@ -19,8 +19,6 @@ do
   local options = { summary = true }
   local timeout = 5 * 60 * 1000
 
-  vim.env.PATH = vim.env.PATH .. ":" .. vim.fs.joinpath(vim.env.HOME, ".local", "asdf", "shims")
-
   if vim.fn.has "macunix" == 1 then
     options.max_jobs = 1
   end

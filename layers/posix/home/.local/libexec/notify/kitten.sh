@@ -14,7 +14,7 @@ fi
 SOCK=({"${TMPDIR:-/tmp}",/tmp}/kitty.*.sock)
 
 ARGV=(
-  /opt/homebrew/bin/kitten @
+  /Applications/kitty.app/Contents/MacOS/kitten @
   --to "${KITTY_LISTEN_ON:-unix:${SOCK[0]}}"
   --
   kitten notify

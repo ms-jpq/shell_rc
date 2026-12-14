@@ -3,6 +3,6 @@
 # shellcheck disable=SC2154
 fpath=(
   "$ZDOTDIR/fn"
-  /opt/homebrew/share/zsh/site-functions
+  "$HOME/.local/nix/share/zsh/site-functions"
   "${fpath[@]}"
 )

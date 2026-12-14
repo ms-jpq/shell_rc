@@ -42,22 +42,10 @@ ZSH_AUTOSUGGEST_ACCEPT_WIDGETS=(autosuggest-accept)
 bindkey -- '^f' autosuggest-accept
 bindkey -- '^[f' autosuggest-accept
 
-case "$OSTYPE" in
-linux* | msys | cygwin)
-  # shellcheck disable=SC1091
-  source -- '/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh'
-  # shellcheck disable=SC1091
-  source -- '/usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
-  ;;
-darwin*)
-  # shellcheck disable=SC1091
-  source -- '/opt/homebrew/opt/zsh-autosuggestions/share/zsh-autosuggestions/zsh-autosuggestions.zsh'
-  # shellcheck disable=SC1091
-  source -- '/opt/homebrew/opt/zsh-syntax-highlighting/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
-  ;;
-*)
-  ;;
-esac
+# shellcheck disable=SC1091
+source -- "$HOME/.local/nix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# shellcheck disable=SC1091
+source -- "$HOME/.local/nix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 for _sh in ~/.local/lprofile.d/*.zsh; do
   # shellcheck disable=SC1090

@@ -6,27 +6,7 @@ on:
   schedule:
     - cron: "0 0 * * *" # daily
 
-defaults:
-  run:
-    shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
-
 jobs:
-  formulae:
-    runs-on: macos-latest
-
-    steps:
-      - uses: actions/checkout@v5
-
-      - shell: sh
-        run: brew install -- bash
-
-      - run: |-
-          brew tap-new --no-git -- ms-jpq/ci
-          cp -- ./formulae/*.rb "$(brew --repository ms-jpq/ci)/Formula/"
-          FORMULAE=(ms-jpq/ci/{aerc,cyrus-sasl-xoauth2,mblaze})
-          brew install --HEAD --formula -- "${FORMULAE[@]}"
-          brew reinstall --formula -- "${FORMULAE[@]}"
-
   docker:
     strategy:
       matrix:
@@ -62,28 +42,22 @@ jobs:
 
       - run: |-
           sudo -- apt-get update
-          sudo -- apt-get install --no-install-recommends --yes -- swi-prolog-nox gnucobol moreutils libarchive-tools neovim util-linux
+          sudo -- apt-get install --no-install-recommends --yes -- swi-prolog-nox gnucobol nix-bin nix-setup-systemd util-linux
           sudo -- apt purge --yes -- firefox
-
-      - run: |-
-          /home/linuxbrew/.linuxbrew/bin/brew update
-          /home/linuxbrew/.linuxbrew/bin/brew install -- clojure/tools/clojure
-          eval -- "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          CLJ="$(command -v -- clojure)"
-          sudo -- ln -v -sTnfr -- "$CLJ" /usr/local/bin/clojure
           mkdir -p ~/.config/clojure/.cpcache
 
       - run: |-
-          gmake lint
+          TOOLS="$(sudo -- nix-shell --pure --run 'printenv -- PATH'):$PATH"
+          printf -- %s "PATH=$TOOLS:$PATH" >> "$GITHUB_ENV"
+
+      - run: make lint
+
+      - run: ./main.sh localhost -- all helix
+
+      - run: ./main.sh localhost -- --debug
 
       - run: |-
-          ./main.sh localhost -- all helix
-
-      - run: |-
-          ./main.sh localhost -- --debug
-
-      - run: |-
-          gmake fmt
+          make fmt
           git diff --exit-code
 
   macos:
@@ -99,26 +73,16 @@ jobs:
           distribution: "microsoft"
           java-version: "25"
 
-      - shell: sh
-        run: brew install -- bash
-
       - run: |-
-          PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$PATH"
-          brew install -- make gnu-getopt coreutils neovim flock moreutils
-          rm -v -fr -- "$HOME"/{.config,.cache} "$HOME/.local"/{share,state,opt}
-          ./layers/darwin/home.sh
+          rm -v -fr -- ~/.config ~/.cache ~/.local/share ~/.local/state ~/.local/opt
+          nix-shell --run './layers/darwin/home.sh'
           mkdir -p ~/.config/clojure/.cpcache
 
-      - run: |-
-          gmake lint
+      - run: nix-shell --run 'make lint'
 
-      - run: |-
-          PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$(brew --prefix)/opt/gnu-getopt/bin:$PATH"
-          ./main.sh localhost -- all helix
+      - run: nix-shell --run './main.sh localhost -- all helix'
 
-      - run: |-
-          PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$(brew --prefix)/opt/gnu-getopt/bin:$PATH"
-          ./main.sh localhost -- --debug
+      - run: nix-shell --run './main.sh localhost -- --debug'
 
   windows:
     runs-on: windows-2025

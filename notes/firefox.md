@@ -10,5 +10,5 @@ browser.urlbar.trimURLs: false # always show full URL
 layout.word_select.eat_space_to_next_word: true # do not select trailing spaces
 sidebar.verticalTabs: true
 view_source.editor.external: true
-view_source.editor.path: /opt/homebrew/bin/nvim
+view_source.editor.path: /Users/<username>/.local/nix/bin/nvim
 ```

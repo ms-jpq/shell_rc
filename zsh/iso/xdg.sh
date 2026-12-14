@@ -18,6 +18,7 @@ export -- AWS_DATA_PATH="$XDG_CACHE_HOME/aws/models"
 export -- BUNDLE_USER_CACHE="$XDG_CACHE_HOME"/bundle
 export -- BUNDLE_USER_HOME="$XDG_CACHE_HOME/bundle"
 export -- DOTNET_CLI_HOME="$XDG_CACHE_HOME/dotnet"
+export -- DOTNET_CLI_TELEMETRY_OPTOUT=1
 export -- GRADLE_USER_HOME="$XDG_CACHE_HOME"/gradle
 export -- PYTHONPYCACHEPREFIX="$XDG_CACHE_HOME/python"
 export -- W3M_DIR="$XDG_DATA_HOME/w3m"

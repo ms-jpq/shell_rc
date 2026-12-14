@@ -76,16 +76,15 @@ RO_BIND=(
   "$HOME/.bashrc"
   "$HOME/.gitconfig"
   "$HOME/.netrc"
-  "$HOME/.tool-versions"
   "$HOME/.zshenv"
 
   "$HOME/.local/bin"
   "$HOME/.local/lbin"
   "$HOME/.local/libexec"
   "$HOME/.local/lprofile.d"
+  "$HOME/.local/nix"
   "$HOME/.local/opt/initd/libexec"
 
-  "$XDG_CONFIG_HOME/asdf"
   "$XDG_CONFIG_HOME/bat"
   "$XDG_CONFIG_HOME/bottom"
   "$XDG_CONFIG_HOME/bundle"
@@ -124,7 +123,6 @@ RW_BIND=(
   "$XDG_RUNTIME_DIR"
   "$XDG_CACHE_HOME"
 
-  "$HOME/.local/asdf"
   "$XDG_DATA_HOME/pnpm"
 )
 

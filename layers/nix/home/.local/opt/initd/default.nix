@@ -12,10 +12,20 @@ let
       source = if builtins.length parts == 1 then "stable" else builtins.elemAt parts 1;
       pkgs = sources.${source} or (channel source);
     in
-    pkgs.${name};
+    stable.lib.getAttrFromPath (stable.lib.splitString "." name) pkgs;
 in
 stable.buildEnv {
   name = "posix-tools";
   paths = map package names;
-  pathsToLink = [ "/bin" ];
+  pathsToLink = [
+    "/bin"
+    "/lib/sasl2"
+    "/libexec/aerc/filters"
+    "/share/neomutt/oauth2"
+    "/share/nvim/runtime"
+    "/share/vim-plugins/fzf"
+    "/share/zsh/site-functions"
+    "/share/zsh-autosuggestions"
+    "/share/zsh-syntax-highlighting"
+  ];
 }

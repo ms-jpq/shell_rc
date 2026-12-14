@@ -1,10 +1,7 @@
 (version 1)
 
 (allow file-read* file-write*
-  (subpath
-    (xdg-cache "")
-    (home ".local/asdf")
-  ))
+  (subpath (xdg-cache "")))
 
 (allow network-bind
   (subpath (xdg-cache "")))

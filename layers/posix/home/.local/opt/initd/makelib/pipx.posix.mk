@@ -25,7 +25,7 @@ $(OPT)/pipx/$(PY_BIN)/pipx: | $(OPT)/pipx
 	'$(call UNIX_2_NT,$(OPT)/pipx/$(PY_BIN)/$(PY_EXE))' -m pip install --require-virtualenv --upgrade -- pipx
 
 pipx: $(BIN)/pipx
-$(BIN)/pipx: $(OPT)/pipx/$(PY_BIN)/pipx
+$(BIN)/pipx: $(OPT)/pipx/$(PY_BIN)/pipx | $(BIN)
 	ln -v -sTnfr -- '$<' '$@'
 
 define PIPX_TEMPLATE

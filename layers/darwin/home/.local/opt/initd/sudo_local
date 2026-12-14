@@ -1,2 +1,2 @@
-auth optional   /opt/homebrew/lib/pam/pam_reattach.so
+auth optional   /nix/var/nix/profiles/pam-reattach/lib/pam/pam_reattach.so
 auth sufficient pam_tid.so

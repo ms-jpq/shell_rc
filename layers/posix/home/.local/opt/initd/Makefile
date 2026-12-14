@@ -48,7 +48,7 @@ clobber: clean
 	shopt -u failglob
 	rm -v -rf --
 
-$(TP):
+$(BIN) $(TP):
 	mkdir -v -p -- '$@'
 
 include makelib/*.mk

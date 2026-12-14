@@ -1,15 +1,12 @@
 .PHONY: package.nix
-
 pkg: package.nix
 
-ifeq ($(OS),linux)
-NIX_BUILD := sudo -- nix-build
-else ifeq ($(OS),darwin)
-NIX_BUILD := nix-build
-endif
-
 ifneq ($(OS),nt)
-package.nix: default.nix | /nix
-	export -- PATH="/nix/var/nix/profiles/default/bin:$$PATH"
-	$(NIX_BUILD) --out-link '$(LOCAL)/nix' '$<'
+export PATH := $(LOCAL)/nix/bin:$(PATH)
+NIX_BUILD   := $(if $(filter linux,$(OS)),sudo -- )nix-build
+NIX_REFRESH := $(if $(filter pkg package.nix,$(MAKECMDGOALS)),noop)
+
+package.nix: $(LOCAL)/nix
+$(LOCAL)/nix: default.nix libexec/channels.nix packages/posix.nix packages/$(OS).nix $(NIX_REFRESH) | /nix
+	$(NIX_BUILD) --out-link '$@' '$<'
 endif

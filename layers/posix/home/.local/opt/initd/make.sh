@@ -4,11 +4,8 @@ set -o pipefail
 shopt -s inherit_errexit
 
 case "$OSTYPE" in
-linux*)
-  MAKE='gmake'
-  ;;
-darwin*)
-  MAKE='gmake'
+linux* | darwin*)
+  MAKE='make'
   ;;
 msys | cygwin)
   shopt -u failglob
