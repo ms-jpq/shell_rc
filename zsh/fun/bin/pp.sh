@@ -3,9 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-ARGV=(
-  "$HOME/.local/opt/pipes.sh/pipes.sh"
-)
+ARGV=(pipes.sh)
 
 for ((i = 0; i < 10; i++)); do
   ARGV+=(-t "$i")

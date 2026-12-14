@@ -23,12 +23,12 @@ _comp_init() {
 _comp_init
 unset -f -- _comp_init
 
-_fzf_tab="$HOME/.local/opt/fzf-tab/fzf-tab.zsh"
+_fzf_tab="$HOME/.local/nix/share/fzf-tab/fzf-tab.zsh"
 if [[ -f $_fzf_tab ]]; then
   zstyle ':fzf-tab:*' fzf-flags '--no-color'
 
-  # shellcheck disable=SC1091
-  source -- "$HOME/.local/opt/fzf-tab/fzf-tab.zsh"
+  # shellcheck disable=SC1090
+  source -- "$_fzf_tab"
 fi
 unset -- _fzf_tab
 

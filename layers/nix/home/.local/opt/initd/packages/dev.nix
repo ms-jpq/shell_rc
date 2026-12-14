@@ -13,6 +13,7 @@
     jdk25
     kotlin
     lua
+    nixd
     nixfmt
     nodejs
     perl

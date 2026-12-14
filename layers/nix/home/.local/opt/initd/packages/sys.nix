@@ -79,6 +79,7 @@
     pandoc
     parallel
     pastel
+    pipes
     poppler-utils
     presenterm
     pspg
@@ -118,12 +119,16 @@
     zoxide
     zsh
     zsh-autosuggestions
+    zsh-fzf-tab
     zsh-syntax-highlighting
   ];
   pathsToLink = [
     "/bin"
     "/lib/sasl2"
     "/libexec/aerc/filters"
+    "/share/aerc"
+    "/share/fzf-tab"
+    "/share/k9s/skins"
     "/share/neomutt/oauth2"
     "/share/vim-plugins/fzf"
     "/share/zsh-autosuggestions"

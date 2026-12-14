@@ -20,10 +20,10 @@ aerc | autossh | */autossh | nvim | */nvim | socat)
 esac
 
 case "$*" in
-*/claude* | */codex* | */notificationd)
+*/codex* | */notificationd)
   exit
   ;;
-*"$HOME/.local/opt/pipes.sh/pipes.sh"* | *"$XDG_CONFIG_HOME/zsh/bin/pom"* | *"$XDG_CONFIG_HOME/zsh/bin/mq"* | *"$XDG_CONFIG_HOME/zsh/bin/rq"*)
+*"$XDG_CONFIG_HOME/zsh/bin/pom"* | *"$XDG_CONFIG_HOME/zsh/bin/mq"* | *"$XDG_CONFIG_HOME/zsh/bin/rq"*)
   exit
   ;;
 *) ;;
