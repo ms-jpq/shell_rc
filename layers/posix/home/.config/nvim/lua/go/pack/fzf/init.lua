@@ -1,7 +1,7 @@
 -- vim.env.FZF_DEFAULT_OPTS = vim.env.FZF_DEFAULT_OPTS .. " --no-border"
 
-local lib = require "goto.lib"
 local fzf = require "go.pack.fzf.lib"
+local lib = require "goto.lib"
 
 do
   local fzflib = vim.fs.joinpath(lib.home, ".local", "nix", "share", "vim-plugins", "fzf")

@@ -11,6 +11,9 @@ RUN apt-get update && \
   jq \
   ca-certificates \
   python3-venv \
+  python3-tomli \
+  python3-tomli-w \
+  python3-yaml \
   pcp
 
 WORKDIR /srv

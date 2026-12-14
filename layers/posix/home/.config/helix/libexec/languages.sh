@@ -35,14 +35,5 @@ j = load(stdin)
 dump(j, stdout.buffer)
 PYTHON
 
-PY_BIN='bin'
-case "$OSTYPE" in
-msys | cygwin)
-  PY_BIN='Scripts'
-  ;;
-*) ;;
-esac
-
 export -- PYTHONIOENCODING=utf-8
-PATH="$ROOT/.venv/$PY_BIN:$PATH"
-python -c "$PY1" < "$TOML" | "${JQ[@]}" | python -c "$PY2" > "$DST"
+python3 -c "$PY1" < "$TOML" | "${JQ[@]}" | python3 -c "$PY2" > "$DST"

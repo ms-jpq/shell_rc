@@ -2,137 +2,31 @@
 {
   paths = with stable; [
     _7zz
-    aerc
-    aha
-    asciiquarium
-    autossh
     b3sum
-    bandwhich
-    bat
-    bottom
-    catimg
-    chafa
-    cmatrix
-    cowsay
-    curl
-    cyrus-sasl-xoauth2
-    cyrus_sasl.out
-    dash
-    datamash
-    delta
-    dialog
-    diffnav
-    diffutils
     dnsmasq
-    duf
     exiftool
-    eza
-    fd
-    figlet
-    findutils
-    flock
     freerdp
-    fswatch
-    fzf
-    gawk
-    gay
-    gdu
-    getopt
-    gettext
-    git
-    glow
-    gnugrep
-    gnumake
-    gnupg
-    gnuplot
-    gnused
-    gnutar
-    gojq
     graphviz
-    htop
-    httm
-    hyperfine
-    iftop
     iperf3
-    isync
-    jnv
-    jq
-    k9s
     kubectl
-    lazygit
-    less
-    libarchive
     libxml2
-    lsof
-    mblaze
-    miller
-    moreutils
-    mosh
-    mpv
     mtr
-    neomutt
     newsboat
     nmap
-    openssh
-    opentofu
     openvpn
-    pandoc
-    parallel
-    pastel
-    pipes
     poppler-utils
-    presenterm
-    pspg
-    pv
-    python3
     qemu
     rclone
     recode
     recutils
-    ripgrep
-    rlwrap
-    rs
-    rsync
-    sad
-    senpai
     sequoia-sq
     socat
-    starship
-    tidy-viewer
-    tmux
-    tokei
-    tree
     unar
     unison
-    universal-ctags
-    w3m
-    watch
-    watchexec
-    wget
-    which
     wireguard-tools
     xdg-ninja
-    xmlstarlet
-    yank
-    yazi
-    zellij
-    zoxide
-    zsh
-    zsh-autosuggestions
-    zsh-fzf-tab
-    zsh-syntax-highlighting
   ];
   pathsToLink = [
     "/bin"
-    "/lib/sasl2"
-    "/libexec/aerc/filters"
-    "/share/aerc"
-    "/share/fzf-tab"
-    "/share/k9s/skins"
-    "/share/neomutt/oauth2"
-    "/share/vim-plugins/fzf"
-    "/share/zsh-autosuggestions"
-    "/share/zsh-syntax-highlighting"
-    "/share/zsh/site-functions"
   ];
 }

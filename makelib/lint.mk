@@ -2,18 +2,23 @@
 
 lint: mypy shellcheck hadolint tsc lualint
 
-mypy: $(VENV)/$(PY_BIN)
-	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- '$</mypy' --
+mypy:
+	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- mypy --
 
-shellcheck: $(VAR)/bin/shellcheck
-	git ls-files --deduplicate -z -- '*.*sh' | grep -E -z -v -e '\.jsh$$' | xargs -r -0 -- '$<' --
+shellcheck:
+	git ls-files --deduplicate -z -- '*.*sh' | grep -E -z -v -e '\.jsh$$' | xargs -r -0 -- shellcheck --
 
-hadolint: $(VAR)/bin/hadolint
-	git ls-files --deduplicate -z -- '*Dockerfile' | xargs -r -0 -- '$<' --
+hadolint:
+	git ls-files --deduplicate -z -- '*Dockerfile' | xargs -r -0 -- hadolint --
 
-tsc: ./node_modules/.bin
-	'$</tsc' --noEmit
+node_modules/.package-lock.json: package.json
+	npm install --ignore-scripts --no-package-lock
 
-lualint: $(VAR)/opt/lua-language-server/bin/lua-language-server | $(TMP)
+tsc: node_modules/.package-lock.json
+	tsc --noEmit
+
+lualint: | $(TMP)
 	mkdir -v -p -- '$(TMP)/luals'
-	'$<' --check '.' --configpath '.luarc.json' --logpath '$(TMP)/luals' --checklevel Warning
+	VIMRUNTIME="$$(nvim --clean --headless '+lua io.write(vim.env.VIMRUNTIME)' +qa)"
+	export -- VIMRUNTIME
+	lua-language-server --check '.' --configpath '.luarc.json' --logpath '$(TMP)/luals' --checklevel Warning

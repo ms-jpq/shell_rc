@@ -1,0 +1,31 @@
+{ stable, ... }:
+{
+  paths = with stable; [
+    bash
+    coreutils
+    curl
+    diffutils
+    findutils
+    flock
+    gawk
+    getopt
+    gettext
+    git
+    gnugrep
+    gnumake
+    gnupg
+    gnuplot
+    gnused
+    gnutar
+    jq
+    libarchive
+    moreutils
+    nodejs
+    openssh
+    python3
+    rsync
+    wget
+    which
+    xmlstarlet
+  ];
+}

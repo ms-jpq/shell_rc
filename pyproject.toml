@@ -1,9 +1,0 @@
-[project]
-name    = "sh"
-version = "0"
-
-dependencies = ["PyYAML", "tomli", "tomli-w"]
-
-[project.optional-dependencies]
-dev          = ["mypy", "types-PyYAML", "black", "isort"]
-dev-optional = ["ssort"]

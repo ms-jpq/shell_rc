@@ -15,5 +15,5 @@ clobber.helix:
 	rm -vfr -- $(HELIX)/languages.toml $(VAR)/helix.lang.toml $(VAR)/helix
 
 helix: $(HELIX)/languages.toml
-$(HELIX)/languages.toml: $(HELIX)/libexec/languages.sh $(HELIX)/libexec/languages.jq $(VAR)/helix.lang.toml $(HELIX)/languages.json | $(VENV)/$(PY_BIN)
+$(HELIX)/languages.toml: $(HELIX)/libexec/languages.sh $(HELIX)/libexec/languages.jq $(VAR)/helix.lang.toml $(HELIX)/languages.json
 	'$(HELIX)/libexec/languages.sh'

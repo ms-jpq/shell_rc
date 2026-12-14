@@ -1,16 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "dependencies": {
-    "@bitwarden/cli": "*"
-  },
   "devDependencies": {
-    "@taplo/cli": "*",
     "@types/node": "*",
-    "prettier": "*",
     "remark": "*",
     "remark-frontmatter": "*",
     "remark-gfm": "*",
-    "typescript": "*",
     "unist-util-visit": "*"
   },
   "type": "module"

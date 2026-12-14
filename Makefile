@@ -19,15 +19,14 @@ clean:
 
 clobber: clean
 	shopt -u failglob
-	rm -v -rf -- '$(VAR)' '$(VENV)' ./node_modules
+	rm -v -rf -- '$(VAR)' ./node_modules
 
 GOOS := darwin ubuntu nt
 CURL := curl --fail --location --remove-on-error --create-dirs --no-progress-meter
 VAR  := var
 TMP  := $(VAR)/tmp
-VENV := ./.venv
 
-$(VAR) $(VAR)/bin $(TMP):
+$(VAR) $(TMP):
 	mkdir -v -p -- '$@'
 
 include layers/posix/home/.local/opt/initd/lib/*.mk

@@ -1,26 +1,18 @@
 let
-  inherit (import ./layers/nix/home/.local/opt/initd/libexec/channels.nix { }) stable unstable;
+  channels = import ./layers/nix/home/.local/opt/initd/libexec/channels.nix { };
+  inherit (channels) stable unstable;
+  basic = import ./layers/nix/home/.local/opt/initd/packages/basic.nix channels;
+  dev = import ./layers/nix/home/.local/opt/initd/packages/dev.nix channels;
 in
 stable.mkShellNoCC {
-  packages = with stable; [
-    bash
-    coreutils
-    curl
-    findutils
-    flock
-    gawk
-    getopt
-    git
-    gnugrep
-    gnumake
-    gnused
-    jq
-    libarchive
-    moreutils
-    nodejs
-    openssh
-    python3
-    rsync
-    unstable.neovim
-  ];
+  packages =
+    basic.paths
+    ++ dev.repoTools
+    ++ [ unstable.neovim ]
+    ++ (with stable.python3Packages; [
+      pyyaml
+      tomli
+      tomli-w
+      types-pyyaml
+    ]);
 }
