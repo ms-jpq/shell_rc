@@ -2,5 +2,8 @@
 
 pkg: pkg.posix
 
-pkg.posix: ./libexec/pkg.sh
-	'$<'
+pkg.posix: $(TP)/pkg.posix
+
+$(TP)/pkg.posix: libexec/pkg.sh packages $(wildcard packages/*.txt) | $(TP)
+	'libexec/pkg.sh'
+	touch -- '$@'
