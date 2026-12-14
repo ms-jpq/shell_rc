@@ -19,10 +19,8 @@
 # + Swift.Toolchain
 + 7zip.7zip
 + ajeetdsouza.zoxide
-+ bootandy.dust
 + BurntSushi.ripgrep.MSVC
 + charmbracelet.glow
-+ charmbracelet.gum
 + Clement.bottom
 + cURL.cURL
 + dandavison.delta
@@ -50,8 +48,6 @@
 + sharkdp.pastel
 + SoftwareFreedomConservancy.QEMU
 + Starship.Starship
-+ StephanDilly.gitui
 + UniversalCtags.Ctags
-+ Wilfred.difftastic
 + XAMPPRocky.Tokei
 + Zellij.Zellij

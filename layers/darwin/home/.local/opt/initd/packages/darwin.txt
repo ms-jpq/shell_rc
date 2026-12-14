@@ -12,9 +12,7 @@
 + bat
 + bottom
 + catimg
-+ cgdb
 + chafa
-+ cloc
 + cmatrix
 + coreutils
 + cowsay
@@ -23,12 +21,9 @@
 + datamash
 + dialog
 + diffnav
-+ difftastic
 + diffutils
 + dnsmasq
 + duf
-+ dust
-+ entr
 + exiftool
 + eza
 + fd
@@ -76,12 +71,10 @@
 + mosh
 + mpv
 + mtr
-+ ncdu
 + neomutt
 + neovim
 + newsboat
 + nmap
-+ nyancat
 + openssh
 + openvpn
 + pam-reattach
@@ -90,7 +83,6 @@
 + pinentry-mac
 + poppler
 + presenterm
-+ progress
 + pspg
 + pstree
 + pv
@@ -104,14 +96,13 @@
 + s6
 + sad
 + senpai
++ sequoia-sq
 + sevenzip
-+ sl
 + socat
 + starship
 + swi-prolog
 + tidy-viewer
 + tmux
-+ tokei
 + trash
 + tree
 + unar
@@ -126,7 +117,6 @@
 + xmlstarlet
 + yank
 + yazi
-+ zellij
 + zoxide
 + zsh
 + zsh-autosuggestions
