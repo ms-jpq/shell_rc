@@ -3,7 +3,7 @@ local async = require "goto.async"
 local M = {}
 
 M.root = vim.fs.dirname(vim.fs.dirname(string.sub(debug.getinfo(1, "S").source, 2)))
-M.repo = vim.fs.normalize(vim.fs.joinpath(M.root, "../../../../.."))
+M.repo = vim.fs.normalize(vim.fs.joinpath(M.root, "..", "..", "..", "..", ".."))
 
 ---@class TestEntry
 ---@field name string

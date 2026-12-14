@@ -73,7 +73,7 @@ local no_session = (function()
       return #lines > 0 and #lines[1] > 0
     end)
 
-    ret = cwd == vim.uv.os_homedir() or vim.o.diff or stdin or vim.fn.argc(-1) > 0
+    ret = cwd == lib.home or vim.o.diff or stdin or vim.fn.argc(-1) > 0
     return ret
   end
 end)()

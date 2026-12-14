@@ -3,7 +3,7 @@
 local root = vim.fs.dirname(vim.fs.abspath(string.sub(debug.getinfo(1, "S").source, 2)))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 vim.opt.runtimepath:prepend(root)
-vim.opt.runtimepath:prepend(vim.fs.joinpath(root, "pack/local/start/goto"))
+vim.opt.runtimepath:prepend(vim.fs.joinpath(root, "pack", "local", "start", "goto"))
 
 local T = require "tests.lib"
 local async = require "goto.async"

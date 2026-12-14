@@ -2,7 +2,7 @@ local async = require "goto.async"
 local autocmd = require "goto.autocmd"
 local lib = require "goto.lib"
 local proc = require "go.proc"
-local base = vim.fs.joinpath(vim.uv.os_homedir(), ".cache", "helix-rt", "nvim")
+local base = vim.fs.joinpath(lib.home, ".cache", "helix-rt", "nvim")
 local packed = vim.fs.joinpath(base, "pack")
 local opt = vim.fs.joinpath(packed, "opt")
 

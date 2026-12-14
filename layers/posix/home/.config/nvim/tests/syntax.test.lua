@@ -6,7 +6,7 @@ local syntax = function(language, lines)
   vim.bo.filetype = language
   vim.wo.conceallevel = 2
   vim.api.nvim_buf_set_lines(0, 0, -1, true, lines)
-  vim.cmd.source(vim.fs.joinpath(T.root, "pack/local/start/goto/syntax", "cole_" .. language .. ".vim"))
+  vim.cmd.source(vim.fs.joinpath(T.root, "pack", "local", "start", "goto", "syntax", "cole_" .. language .. ".vim"))
 end
 
 local concealed = function(checks)

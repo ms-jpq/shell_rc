@@ -1,11 +1,9 @@
 let
   channels = import ./libexec/channels.nix { };
-  platform = if channels.stable.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
-  modules = [
-    (import (./packages + "/${platform}.nix") channels)
-    (import ./packages/dev.nix channels)
-    (import ./packages/sys.nix channels)
-  ];
+  files = channels.stable.lib.fileset.toList (
+    channels.stable.lib.fileset.fileFilter (f: f.hasExt "nix") ./packages
+  );
+  modules = map (file: import file channels) files;
 in
 channels.stable.buildEnv {
   name = "posix-tools";

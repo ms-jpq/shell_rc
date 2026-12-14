@@ -1,8 +1,9 @@
 local lib = require "goto.lib"
 
 local pathsep = lib.is_win and ";" or ":"
-local home = vim.uv.os_homedir()
-local runtime = vim.fs.joinpath(home, ".cache", "helix-rt")
+local runtime = vim.fs.joinpath(lib.home, ".cache", "helix-rt")
+
+vim.opt.runtimepath:prepend(vim.fs.joinpath(lib.home, ".local", "nix", "share", "nvim", "site"))
 
 local paths = {
   vim.fn.globpath(runtime, "{more,go}/*/bin", true, true),

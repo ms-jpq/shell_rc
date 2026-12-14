@@ -13,10 +13,10 @@ local markdown = function(lines)
   vim.treesitter.get_parser():parse(true)
 end
 
-T.test({ "Markdown resolves highlight queries for configured fence languages" }, function()
-  local configured = vim.json.decode(table.concat(vim.fn.readfile(vim.fs.joinpath(T.root, "ts-languages.json")), "\n"))
+T.test({ "Markdown resolves highlight queries for installed fence languages" }, function()
   local errors = {}
-  for _, lang in ipairs(configured.languages) do
+  for _, parser in ipairs(vim.api.nvim_get_runtime_file("parser/*", true)) do
+    local lang = vim.fn.fnamemodify(parser, ":t:r")
     if vim.treesitter.language.add(lang) then
       local ok, err = pcall(vim.treesitter.query.get, lang, "highlights")
       if not ok then

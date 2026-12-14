@@ -1,7 +1,7 @@
 local T = require "tests.lib"
 
 T.test({ "every declared reconciliation input has a dispatcher case" }, function()
-  local path = vim.fs.joinpath(T.root, "pack/local/start/goto/lua/goto/fs_reconcile/worker.lua")
+  local path = vim.fs.joinpath(T.root, "pack", "local", "start", "goto", "lua", "goto", "fs_reconcile", "worker.lua")
   local source = vim.fn.readblob(path)
   local declared, handled = {}, {}
   for tag in source:gmatch '\n%-%-%-| { type: "([%w_]+)"' do

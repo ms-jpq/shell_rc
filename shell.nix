@@ -4,7 +4,6 @@ in
 stable.mkShellNoCC {
   packages = with stable; [
     bash
-    clojure
     coreutils
     curl
     findutils

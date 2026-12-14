@@ -1,8 +1,8 @@
-local proc = require "go.proc"
+local lib = require "goto.lib"
 
 local M = {}
 
-local preview = vim.fs.joinpath(proc.HOME, ".local", "libexec", "preview.sh")
+local preview = vim.fs.joinpath(lib.home, ".local", "libexec", "preview.sh")
 
 local fnameshort = function(path)
   return vim.fn.fnamemodify(path, [[:.]])

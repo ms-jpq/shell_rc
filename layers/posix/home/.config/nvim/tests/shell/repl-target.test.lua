@@ -10,12 +10,12 @@ for _, case in ipairs {
     local bin = vim.fs.joinpath(directory, "bin")
     assert(vim.fn.mkdir(bin, "p") == 1)
     local mock = vim.fs.joinpath(bin, "tmux")
-    assert(vim.uv.fs_copyfile(vim.fs.joinpath(T.root, "tests/fixtures/repl-tmux.sh"), mock))
+    assert(vim.uv.fs_copyfile(vim.fs.joinpath(T.root, "tests", "fixtures", "repl-tmux.sh"), mock))
     assert(vim.uv.fs_chmod(mock, 493))
     local file = vim.fs.joinpath(directory, "dogs.md")
     assert(vim.fn.writefile({ "---", "repl-target: " .. case[2], "---" }, file) == 0)
     local separator = string.char(31)
-    local result = T.process({ vim.fs.joinpath(T.root, "pack/local/start/goto/libexec/repl.sh") }, {
+    local result = T.process({ vim.fs.joinpath(T.root, "pack", "local", "start", "goto", "libexec", "repl.sh") }, {
       env = {
         PATH = bin .. ":" .. vim.env.PATH,
         TMUX = "/tmp/dog.sock,123,0",

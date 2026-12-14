@@ -1,4 +1,4 @@
-{ stable, unstable, ... }:
+{ stable, ... }:
 {
   paths = with stable; [
     _7zz
@@ -103,7 +103,6 @@
     unar
     unison
     universal-ctags
-    unstable.neovim
     w3m
     watch
     watchexec
@@ -125,7 +124,6 @@
     "/lib/sasl2"
     "/libexec/aerc/filters"
     "/share/neomutt/oauth2"
-    "/share/nvim/runtime"
     "/share/vim-plugins/fzf"
     "/share/zsh-autosuggestions"
     "/share/zsh-syntax-highlighting"
