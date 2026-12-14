@@ -6,6 +6,10 @@
 
   - A newer instruction does not replace an unanswered one.
 
+  - Maintain information parity between the document and chat.
+
+    - Ensure the same findings, caveats, examples, tables, and links in both.
+
 ## In Document Syntax
 
 - `comment(text)` means text written in the document's native comment form.
