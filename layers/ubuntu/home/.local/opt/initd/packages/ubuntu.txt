@@ -1,9 +1,5 @@
 + athena-jot
 + bubblewrap
-+ codex
-+ codex-app-server
-+ codex-code-mode-host
-+ codex-responses-api-proxy
 + language-pack-en
 + language-pack-zh-hans
 + locales

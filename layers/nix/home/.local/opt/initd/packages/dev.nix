@@ -1,0 +1,29 @@
+{ stable, unstable, ... }:
+{
+  paths = with stable; [
+    awscli2
+    bun
+    cargo
+    clippy
+    clojure
+    dotnet-sdk
+    gnum4
+    go
+    gradle
+    jdk25
+    kotlin
+    lua
+    nixfmt
+    nodejs
+    perl
+    php
+    phpPackages.composer
+    powershell
+    python3Packages.pip
+    ruby
+    rustc
+    rustfmt
+    swi-prolog
+    unstable.codex
+  ];
+}

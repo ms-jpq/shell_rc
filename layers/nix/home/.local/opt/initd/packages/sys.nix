@@ -6,17 +6,12 @@
     aha
     asciiquarium
     autossh
-    awscli2
     b3sum
     bandwhich
     bat
     bottom
-    bun
-    cargo
     catimg
     chafa
-    clippy
-    clojure
     cmatrix
     cowsay
     curl
@@ -29,7 +24,6 @@
     diffnav
     diffutils
     dnsmasq
-    dotnet-sdk
     duf
     exiftool
     eza
@@ -47,17 +41,12 @@
     git
     glow
     gnugrep
-    gnum4
     gnumake
     gnupg
     gnuplot
     gnused
     gnutar
-    go
     gojq
-    google-cloud-sdk
-    gping
-    gradle
     graphviz
     htop
     httm
@@ -65,18 +54,15 @@
     iftop
     iperf3
     isync
-    jdk25
     jnv
     jq
     k9s
-    kotlin
     kubectl
     lazygit
     less
     libarchive
     libxml2
     lsof
-    lua
     mblaze
     miller
     moreutils
@@ -85,25 +71,18 @@
     mtr
     neomutt
     newsboat
-    nixfmt
     nmap
-    nodejs
     openssh
     opentofu
     openvpn
     pandoc
     parallel
     pastel
-    perl
-    php
-    phpPackages.composer
     poppler-utils
-    powershell
     presenterm
     pspg
     pv
     python3
-    python3Packages.pip
     qemu
     rclone
     recode
@@ -112,15 +91,11 @@
     rlwrap
     rs
     rsync
-    ruby
-    rustc
-    rustfmt
     sad
     senpai
     sequoia-sq
     socat
     starship
-    swi-prolog
     tidy-viewer
     tmux
     tokei
@@ -128,7 +103,6 @@
     unar
     unison
     universal-ctags
-    unstable.codex
     unstable.neovim
     w3m
     watch
