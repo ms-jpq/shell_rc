@@ -1,6 +1,6 @@
 #!/usr/bin/env -S -- bash
 
-path=("$HOME/.local/lbin" "$HOME/.local/bin" "${path[@]}")
+path=("$HOME/.local/lbin" "$HOME/.local/bin" "$HOME/.local/nix/bin" "${path[@]}")
 
 if ((SHLVL > 1)); then
   declare -A -- _seen

@@ -1,3 +1,8 @@
+.PHONY: package.apt
+
+package.apt: pkg.posix
+/nix: | package.apt
+
 $(SHARE)/tmux $(OPT)/pipx: | /usr/share/doc/python3-venv
 
 # pkg.posix: /etc/apt/sources.list.d/ubuntu_partner.list

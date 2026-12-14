@@ -63,6 +63,8 @@
 + ndisc6
 + neomutt
 + neovim
++ nix-bin
++ nix-setup-systemd
 + nmap
 + openssh-server
 + packages-microsoft-prod

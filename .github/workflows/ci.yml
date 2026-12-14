@@ -92,6 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: cachix/install-nix-action@master
+
       - uses: actions/setup-java@v5
         with:
           distribution: "microsoft"
