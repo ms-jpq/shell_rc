@@ -1,9 +1,21 @@
 let
-  pkgs = import (builtins.fetchTarball "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz") { };
-  names = import ./packages/posix.nix;
+  inherit (import ./libexec/channels.nix { }) channel stable unstable;
+  sources = { inherit stable unstable; };
+  platform = if stable.stdenv.hostPlatform.isDarwin then "darwin" else "linux";
+  names = import ./packages/posix.nix ++ import (./packages + "/${platform}.nix");
+
+  package =
+    spec:
+    let
+      parts = stable.lib.splitString "@" spec;
+      name = builtins.head parts;
+      source = if builtins.length parts == 1 then "stable" else builtins.elemAt parts 1;
+      pkgs = sources.${source} or (channel source);
+    in
+    pkgs.${name};
 in
-pkgs.buildEnv {
+stable.buildEnv {
   name = "posix-tools";
-  paths = map (name: pkgs.${name}) names;
+  paths = map package names;
   pathsToLink = [ "/bin" ];
 }
