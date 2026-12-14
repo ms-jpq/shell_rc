@@ -35,6 +35,7 @@
     fswatch
     fzf
     gawk
+    gay
     gdu
     getopt
     gettext
