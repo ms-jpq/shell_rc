@@ -8,10 +8,10 @@ let
     lua-language-server
     mypy
     prettier
+    python3Packages.ssort
     s3cmd
     shellcheck
     shfmt
-    python3Packages.ssort
     stylua
     taplo
     typescript
@@ -28,20 +28,24 @@ in
       clippy
       clojure
       dotnet-sdk
+      ghc
       gnum4
       go
       gradle
       jdk25
+      julia-bin
       kotlin
       lua
       nixd
       nixfmt
+      nodejs
       opentofu
       perl
       php
       phpPackages.composer
       powershell
       python3Packages.pip
+      R
       ruby
       rustc
       rustfmt

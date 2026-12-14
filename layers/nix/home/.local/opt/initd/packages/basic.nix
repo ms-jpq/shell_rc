@@ -14,13 +14,11 @@
     gnugrep
     gnumake
     gnupg
-    gnuplot
     gnused
     gnutar
     jq
     libarchive
     moreutils
-    nodejs
     openssh
     python3
     rsync

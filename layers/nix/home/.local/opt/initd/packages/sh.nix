@@ -25,6 +25,7 @@
     gay
     gdu
     glow
+    gnuplot
     gojq
     htop
     httm
