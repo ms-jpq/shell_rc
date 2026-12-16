@@ -11,6 +11,7 @@
     zsh-syntax-highlighting
   ];
   pathsToLink = [
+    "/share/fzf"
     "/share/fzf-tab"
     "/share/zsh-autosuggestions"
     "/share/zsh-syntax-highlighting"

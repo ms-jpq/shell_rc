@@ -6,12 +6,12 @@ else
   _sh='zsh'
 fi
 
-# shellcheck disable=SC2154
-_fzf="$XDG_CACHE_HOME/fzf/integration.$_sh"
-if [[ -r $_fzf ]]; then
-  # shellcheck disable=SC1090
-  source -- "$_fzf"
-fi
+for _fzf in "$HOME/.local/nix/share/fzf"/{key-bindings,completion}."$_sh"; do
+  if [[ -r $_fzf ]]; then
+    # shellcheck disable=SC1090
+    source -- "$_fzf"
+  fi
+done
 unset -- _fzf
 
 # shellcheck disable=SC2312,SC1090
