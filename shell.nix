@@ -1,5 +1,5 @@
 let
-  channels = import ./layers/nix/home/.local/opt/initd/libexec/channels.nix { };
+  channels = import ./. { };
   inherit (channels) stable unstable;
   basic = import ./layers/nix/home/.local/opt/initd/packages/basic.nix channels;
   dev = import ./layers/nix/home/.local/opt/initd/packages/dev.nix channels;

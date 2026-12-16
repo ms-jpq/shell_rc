@@ -1,10 +1,8 @@
 { stable, ... }:
 {
   paths = with stable; [
-    harper
     ltex-ls-plus
-    marksman
-    mdx-language-server
+    presenterm
     typos-lsp
     vale
     vale-ls

@@ -1,0 +1,63 @@
+{ stable, ... }:
+{
+  paths = with stable; [
+    _7zz
+    aha
+    autossh
+    bandwhich
+    bat
+    bottom
+    datamash
+    delta
+    dialog
+    diffnav
+    dnsmasq
+    duf
+    exiftool
+    eza
+    fd
+    fswatch
+    gdu
+    glow
+    gnuplot
+    graphviz
+    htop
+    httm
+    hyperfine
+    iftop
+    iperf3
+    jnv
+    lazygit
+    libxml2
+    miller
+    mosh
+    mtr
+    newsboat
+    nmap
+    openvpn
+    poppler-utils
+    pspg
+    pv
+    rclone
+    recode
+    recutils
+    ripgrep
+    rs
+    sad
+    senpai
+    sequoia-sq
+    tidy-viewer
+    tokei
+    unar
+    unison
+    watchexec
+    wireguard-tools
+    xdg-ninja
+    yank
+    yazi
+    zellij
+  ];
+  pathsToLink = [
+    "/bin"
+  ];
+}

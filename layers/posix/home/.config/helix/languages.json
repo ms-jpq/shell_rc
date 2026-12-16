@@ -82,7 +82,7 @@
     "haskell": {
       "formatter": {
         "args": [],
-        "command": "stylish"
+        "command": "stylish-haskell"
       }
     },
     "hcl": {
@@ -99,7 +99,6 @@
     },
     "java": {
       "formatter": {
-        "args": ["-"],
         "command": "javafmt"
       }
     },
