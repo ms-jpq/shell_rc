@@ -9,14 +9,12 @@ SHELL := bash
 .ONESHELL:
 .SHELLFLAGS := --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar -c
 
-.DEFAULT_GOAL := all
+.DEFAULT_GOAL := sync
 
 .PHONY: all wagie sync git clobber clobber.git clobber.wagie
 
-VAR   := var
-LOCAL := $(wildcard ../layers/posix/home/.config)
-ROOT  := $(if $(LOCAL),..,$(VAR)/shell_rc)
-OUT   := $(if $(LOCAL),../)$(VAR)/wagie
+VAR := var
+OUT := $(VAR)/wagie
 
 all: wagie
 clobber: clobber.git clobber.wagie
@@ -51,20 +49,17 @@ $(VAR)/coq.thirdparty  https://github.com/ms-jpq/coq.thirdparty
 $(VAR)/coq_nvim        https://github.com/ms-jpq/coq_nvim
 $(VAR)/deepslop        https://github.com/ms-jpq/deepslop
 $(VAR)/fzf             https://github.com/junegunn/fzf
+$(VAR)/shell_rc        https://github.com/ms-jpq/shell_rc
 $(VAR)/snips           https://github.com/ms-jpq/snips
 
 endef
-
-ifeq ($(LOCAL),)
-$(eval $(call GIT_TEMPLATE,$(ROOT),https://github.com/ms-jpq/shell_rc))
-endif
 
 GIT_REPOS := $(shell tr -s -- ' ' '!' <<<'$(GIT_REPOS)')
 
 $(call META_2D,GIT_REPOS,GIT_TEMPLATE)
 
 wagie: git
-	'$(ROOT)/wagie/compile.sh' '$(OUT)' '$(VAR)'
+	'$(VAR)/shell_rc/wagie/compile.sh' '$(OUT)' '$(VAR)'
 	'$(VAR)/deepslop/wagie/compile.sh' '$(OUT)'
 
 sync: all
