@@ -4,6 +4,5 @@
     htmlhint
     superhtml
     tailwindcss-language-server
-    vscode-langservers-extracted
   ];
 }

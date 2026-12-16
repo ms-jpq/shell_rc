@@ -5,6 +5,7 @@
     (stable.neovimUtils.packDir {
       nix = with stable.vimPlugins; {
         start = [
+          fzf-wrapper
           iceberg-vim
           nvim-lspconfig
           nvim-treesitter-context

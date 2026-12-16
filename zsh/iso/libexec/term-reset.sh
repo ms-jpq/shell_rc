@@ -10,10 +10,12 @@ RESET=(
   "$SAVE_CURSOR"
   $'\033[>4m'    # Extended keyboard
   $'\033[?69l'   # Horizontal margins
+  $'\033[?1000l' # Mouse clicks
   $'\033[?1002l' # Mouse dragging
   $'\033[?1003l' # Mouse motion
   $'\033[?1004l' # Focus events
   $'\033[?1005l' # UTF-8 mouse encoding
+  $'\033[?1006l' # SGR mouse encoding
   $'\033[?1015l' # URXVT mouse encoding
   $'\033[?1016l' # Mouse pixel coordinates
   $'\033[?2004l' # Bracketed paste
@@ -28,7 +30,6 @@ sgr0
 rmacs
 rmkx
 smam
-XM 0
 EOF
 
 if [[ -t 2 ]]; then
