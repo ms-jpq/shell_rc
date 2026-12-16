@@ -3,7 +3,7 @@ let
   importChannel =
     config: name:
     let
-      nixpkgs = builtins.fetchTarball "https://channels.nixos.org/${name}/nixexprs.tar.xz";
+      nixpkgs = fetchTarball "https://channels.nixos.org/${name}/nixexprs.tar.xz";
     in
     import nixpkgs { inherit config; };
   latest =

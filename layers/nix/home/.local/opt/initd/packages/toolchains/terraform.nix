@@ -2,7 +2,7 @@
 {
   paths = with stable; [
     opentofu
-    terraform-ls
     tflint
+    tofu-ls
   ];
 }

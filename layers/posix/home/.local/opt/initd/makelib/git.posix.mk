@@ -17,7 +17,10 @@ endef
 
 define GIT_REPOS
 
-$(OPT)/deepslop  https://github.com/ms-jpq/deepslop
+$(CONFIG)/nvim/pack/local/opt/coq.thirdparty https://github.com/ms-jpq/coq.thirdparty
+$(CONFIG)/nvim/pack/local/opt/coq_nvim       https://github.com/ms-jpq/coq_nvim
+$(CONFIG)/snips                              https://github.com/ms-jpq/snips
+$(OPT)/deepslop                              https://github.com/ms-jpq/deepslop
 
 endef
 

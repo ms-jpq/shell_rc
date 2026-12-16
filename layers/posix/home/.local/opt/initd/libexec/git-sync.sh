@@ -7,7 +7,7 @@ SRC="$1"
 DIR="$2"
 
 if [[ -d $DIR/.git ]]; then
-  git -C "$DIR" pull --no-tags --force
+  git -C "$DIR" pull --no-tags --ff-only
 else
   git clone --depth 1 -- "$SRC" "$DIR"
 fi

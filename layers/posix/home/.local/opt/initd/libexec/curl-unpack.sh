@@ -29,7 +29,7 @@ case "$SRC" in
 *.tar.gz | *.tgz | *.tar.xz | *.txz)
   "${CURL[@]}" -- "$SRC" | "$TAR" -xpom -C "$DST" -f - "$@"
   ;;
-*.zip)
+*.zip | *.sit)
   FILE="$DST/$NAME"
   "${CURL[@]}" --output "$FILE" -- "$SRC"
   "$TAR" -xf "$FILE" -C "$DST" "$@"

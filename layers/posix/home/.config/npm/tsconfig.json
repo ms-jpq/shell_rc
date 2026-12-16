@@ -21,7 +21,7 @@
     "target": "esnext",
     "verbatimModuleSyntax": true
   },
-  "exclude": ["node_modules", "var", ".venv"],
+  "exclude": ["node_modules", "**/var", ".venv"],
   "include": ["."],
   "references": []
 }

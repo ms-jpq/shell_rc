@@ -88,7 +88,7 @@
     "hcl": {
       "formatter": {
         "args": ["fmt", "-"],
-        "command": "terraform"
+        "command": "tofu"
       }
     },
     "html": {
@@ -312,6 +312,10 @@
     "srb": {
       "args": ["tc", "--lsp"],
       "command": "srb"
+    },
+    "terraform-ls": {
+      "args": ["serve"],
+      "command": "tofu-ls"
     }
   }
 }

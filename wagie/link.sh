@@ -28,8 +28,6 @@ env -C "$SRC" -- ./zsh.sh "$OS" "$ZOUT" "$SRC"
 
 mkdir -p -- ~/.config ~/.local/share ~/.local/state/{shell_history,ssh,tmux} ~/.cache
 
-"${RSYNC[@]}" -- "$SRC/cache/" ~/.cache/
-
 pushd -- "$SRC/config" > /dev/null
 for NAME in *; do
   DST=~/.config/"$NAME"

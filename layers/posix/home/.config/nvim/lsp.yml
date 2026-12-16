@@ -268,11 +268,16 @@ glsl_analyzer:
 
 # emmet_language_server:
 
-terraformls:
+tofu_ls:
+  filetypes:
+    - opentofu
+    - opentofu-vars
+    - terraform
+    - terraform-vars
   extensions:
     .hcl: hcl
     .tf: terraform
-    .tfvars: terraform
+    .tfvars: terraform-vars
 
 helm_ls:
 

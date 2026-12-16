@@ -12,9 +12,8 @@ DARWIN_LAYER=./layers/darwin/home
 CONFIG="$OUT/config"
 LOCAL="$OUT/local"
 STUB="$OUT/layers/posix/home"
-CACHE="$OUT/cache"
 rm -fr -- "$OUT"
-mkdir -p -- "$CACHE" "$CONFIG" "$LOCAL" "$STUB" "$OUT/config.d" "$OUT/local.d"
+mkdir -p -- "$CONFIG" "$LOCAL" "$STUB" "$OUT/config.d" "$OUT/local.d"
 
 CP=(cp -a -f --)
 COPIES=(
@@ -30,7 +29,7 @@ for ((I = 0; I < ${#COPIES[@]}; I += 2)); do
   "${CP[@]}" "${COPIES[I]}" "${COPIES[I + 1]}"
 done
 
-SNIPS_OUT="$CACHE/helix-rt/nvim/pack/local/opt/snips"
+SNIPS_OUT="$CONFIG/snips"
 mkdir -p -- "$SNIPS_OUT"
 tar -C "$VAR/snips" --exclude=.git -cf - . | tar -C "$SNIPS_OUT" -xf -
 
