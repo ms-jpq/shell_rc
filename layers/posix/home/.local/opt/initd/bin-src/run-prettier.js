@@ -4,9 +4,9 @@
 import { ok } from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
-import { devNull, homedir } from "node:os"
-import { dirname, extname, join } from "node:path"
-import { cwd, stdin, stdout } from "node:process"
+import { devNull } from "node:os"
+import { dirname, extname, join, resolve } from "node:path"
+import { stdin, stdout } from "node:process"
 import { pipeline } from "node:stream/promises"
 import { parseArgs } from "node:util"
 
@@ -24,45 +24,33 @@ const {
 ok(filename)
 ok(tabsize)
 
-const node_modules = join(
-  homedir(),
-  ".cache",
-  "helix-rt",
-  "nodejs",
-  "prettier",
-  "node_modules",
-)
-const _parents = function* (path = cwd()) {
-  const parent = dirname(path)
-  yield path
-  if (parent !== path) {
-    yield* _parents(parent)
-  }
-}
+const root = dirname(resolve(filename))
 
 const plugins = {
   [join("@prettier", "plugin-xml", "src", "plugin.js")]: /^xml$/,
   [join("@typespec", "prettier-plugin-typespec", "dist", "index.js")]:
-    /^typespec$/,
+    /^(tsp|typespec)$/,
   [join("prettier-plugin-awk", "out", "index.js")]: /^awk$/,
   [join("prettier-plugin-nginx", "dist", "esm", "index.js")]: /^nginx$/,
-  [join("prettier-plugin-tailwindcss", "dist", "index.mjs")]: /^(html|js|ts)$/,
-  [join("prettier-plugin-organize-imports", "index.js")]: {
-    [Symbol.match](str) {
-      for (const path of _parents()) {
-        const eslint = join(path, "node_modules", ".bin", "eslint")
-        if (existsSync(eslint)) {
-          return null
-        }
-      }
-      return str.match(/^(js|ts)/)
-    },
-  },
+  [join("prettier-plugin-organize-imports", "index.js")]: /^(js|ts)x?$/,
 }
 
 const more_args = new Map([
   [/^json$/, ["--parser=jsonc", "--trailing-comma=none"]],
 ])
+
+/** @param {...string} parts */
+const lookup = (...parts) => {
+  for (let dir = root; ; dir = dirname(dir)) {
+    const path = join(dir, "node_modules", ...parts)
+    if (dir === dirname(dir)) {
+      return undefined
+    }
+    if (existsSync(path)) {
+      return path
+    }
+  }
+}
 
 const argv = (function* () {
   const ext = extname(filename).substring(1)
@@ -72,8 +60,11 @@ const argv = (function* () {
   yield `--ignore-path=${devNull}`
 
   for (const [plugin, re] of Object.entries(plugins)) {
-    const path = join(node_modules, plugin)
-    if (ext.match(re) && existsSync(path)) {
+    if (!re.test(ext)) {
+      continue
+    }
+    const path = lookup(plugin)
+    if (path) {
       yield `--plugin=${path}`
     }
   }
@@ -85,9 +76,13 @@ const argv = (function* () {
   }
 })()
 
-const { error, status, signal } = spawnSync("prettier", [...argv, ...positionals], {
-  stdio: "inherit",
-})
+const { error, status, signal } = spawnSync(
+  lookup(".bin", "prettier") ?? "prettier",
+  [...argv, ...positionals],
+  {
+    stdio: "inherit",
+  },
+)
 
 if (error?.code === "ENOENT") {
   await pipeline(stdin, stdout)

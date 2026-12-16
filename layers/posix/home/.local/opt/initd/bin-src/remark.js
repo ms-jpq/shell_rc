@@ -16,25 +16,19 @@ import { pathToFileURL } from "node:url"
  * @import { Plugin, Processor } from "unified"
  * @import { Construct, TokenizeContext } from "micromark-util-types"
  * @typedef {{
- *   remark: typeof import("remark"),
+ *   "mdast-util-to-markdown": typeof import("mdast-util-to-markdown"),
  *   "remark-frontmatter": typeof import("remark-frontmatter"),
  *   "remark-gfm": typeof import("remark-gfm"),
+ *   "remark-parse": typeof import("remark-parse"),
+ *   "remark-stringify": typeof import("remark-stringify"),
  *   "unist-util-visit": typeof import("unist-util-visit"),
- *   "mdast-util-to-markdown": typeof import("mdast-util-to-markdown"),
+ *   unified: typeof import("unified"),
  * }} Modules
  */
 
 const _import = (() => {
   const require = createRequire(
-    join(
-      homedir(),
-      ".cache",
-      "helix-rt",
-      "nodejs",
-      "remark",
-      "node_modules",
-      "_.js",
-    ),
+    join(homedir(), ".local", "nix", "share", "remark", "_.js"),
   )
   /**
    * @template {keyof Modules} Name
@@ -45,25 +39,31 @@ const _import = (() => {
 })()
 
 const [
-  { remark },
+  { defaultHandlers },
   { default: frontmatter },
   { default: gfm },
+  { default: parse },
+  { default: stringify },
   { visit },
-  { defaultHandlers },
+  { unified },
 ] = await (async () => {
   try {
     return await Promise.all([
-      _import("remark"),
+      _import("mdast-util-to-markdown"),
       _import("remark-frontmatter"),
       _import("remark-gfm"),
+      _import("remark-parse"),
+      _import("remark-stringify"),
       _import("unist-util-visit"),
-      _import("mdast-util-to-markdown"),
+      _import("unified"),
     ])
   } catch {
     await pipeline(stdin, stdout)
     exit(0)
   }
 })()
+
+const remark = unified().use(parse).use(stringify).freeze()
 
 const SYN = {
   lineEnding: /\r\n|\n|\r/,
