@@ -10,5 +10,6 @@ let
   };
 in
 {
+  inherit channels;
   toolchains = builtins.listToAttrs (map toolchain files);
 }

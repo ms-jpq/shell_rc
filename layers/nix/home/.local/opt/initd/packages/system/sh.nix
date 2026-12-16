@@ -1,7 +1,6 @@
 { stable, ... }:
 {
   paths = with stable; [
-    dash
     fzf
     rlwrap
     starship

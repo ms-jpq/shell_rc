@@ -1,37 +1,34 @@
 { stable, ... }:
 {
   paths = with stable; [
-    _7zz
-    aha
     autossh
     bandwhich
     datamash
     dialog
-    dnsmasq
     exiftool
-    fswatch
     gnuplot
     graphviz
     iftop
     iperf3
-    libxml2
-    miller
+    less
+    lsof
     mosh
     mtr
     nmap
+    openssh
     openvpn
     poppler-utils
     pv
     rclone
-    recode
     recutils
     rs
     sequoia-sq
-    unar
+    socat
+    tmux
+    tree
     unison
+    watch
     wireguard-tools
   ];
-  pathsToLink = [
-    "/bin"
-  ];
+  pathsToLink = [ "/bin" ];
 }

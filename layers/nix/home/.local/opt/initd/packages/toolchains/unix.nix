@@ -5,34 +5,22 @@
     bash
     coreutils
     curl
+    dash
     diffutils
     findutils
     flock
     gawk
     getopt
     gettext
-    git
     gnugrep
     gnumake
     gnupg
     gnused
     gnutar
-    gojq
     jq
-    less
-    libarchive
-    lsof
     moreutils
-    openssh
     parallel
-    python3
-    socat
-    tmux
-    tree
-    watch
     wget
     which
-    xmlstarlet
-    yq-go
   ];
 }
