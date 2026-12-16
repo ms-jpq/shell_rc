@@ -11,7 +11,7 @@ SHELL := bash
 
 .DEFAULT_GOAL := all
 
-.PHONY: all clean clobber
+.PHONY: all clean clobber wagie
 
 clean:
 	shopt -u failglob
@@ -31,3 +31,6 @@ $(VAR) $(TMP):
 
 include layers/posix/home/.local/opt/initd/lib/*.mk
 include makelib/*.mk
+
+wagie:
+	$(MAKE) --directory wagie -- GNUMAKEFLAGS=

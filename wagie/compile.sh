@@ -8,6 +8,7 @@ VAR="$(realpath -- "$2")"
 SELF="$(realpath -- "${0%/*}")"
 cd -- "$SELF/.."
 HOME_LAYER=./layers/posix/home
+NIX_LAYER=./layers/nix/home
 DARWIN_LAYER=./layers/darwin/home
 CONFIG="$OUT/config"
 LOCAL="$OUT/local"
@@ -18,6 +19,7 @@ mkdir -p -- "$CONFIG" "$LOCAL" "$STUB" "$OUT/config.d" "$OUT/local.d"
 CP=(cp -a -f --)
 COPIES=(
   "$HOME_LAYER/.config/." "$CONFIG/"
+  "$NIX_LAYER/.local/." "$LOCAL/"
   "$DARWIN_LAYER/.config/hammerspoon" "$CONFIG/"
   "$HOME_LAYER/.zshenv" "$OUT/zshenv"
   "$SELF/link.sh" "$OUT/"
