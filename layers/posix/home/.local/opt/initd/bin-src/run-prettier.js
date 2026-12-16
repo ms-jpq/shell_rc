@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
 import { devNull } from "node:os"
 import { dirname, extname, join, resolve } from "node:path"
-import { stdin, stdout } from "node:process"
+import { exit, stdin, stdout } from "node:process"
 import { pipeline } from "node:stream/promises"
 import { parseArgs } from "node:util"
 
@@ -27,12 +27,17 @@ ok(tabsize)
 const root = dirname(resolve(filename))
 
 const plugins = {
-  [join("@prettier", "plugin-xml", "src", "plugin.js")]: /^xml$/,
-  [join("@typespec", "prettier-plugin-typespec", "dist", "index.js")]:
+  [join("@prettier", "plugin-xml", "src", "plugin.js")]: [/^xml$/, true],
+  [join("@typespec", "prettier-plugin-typespec", "dist", "index.js")]: [
     /^(tsp|typespec)$/,
-  [join("prettier-plugin-awk", "out", "index.js")]: /^awk$/,
-  [join("prettier-plugin-nginx", "dist", "esm", "index.js")]: /^nginx$/,
-  [join("prettier-plugin-organize-imports", "index.js")]: /^(js|ts)x?$/,
+    true,
+  ],
+  [join("prettier-plugin-awk", "out", "index.js")]: [/^awk$/, true],
+  [join("prettier-plugin-nginx", "dist", "esm", "index.js")]: [/^nginx$/, true],
+  [join("prettier-plugin-organize-imports", "index.js")]: [
+    /^(js|ts)x?$/,
+    false,
+  ],
 }
 
 const more_args = new Map([
@@ -52,20 +57,23 @@ const lookup = (...parts) => {
   }
 }
 
-const argv = (function* () {
+const argv = (async function* () {
   const ext = extname(filename).substring(1)
   yield `--stdin-filepath=${filename}`
   yield `--tab-width=${tabsize}`
   yield `--log-level=warn`
   yield `--ignore-path=${devNull}`
 
-  for (const [plugin, re] of Object.entries(plugins)) {
+  for (const [plugin, [re, required]] of Object.entries(plugins)) {
     if (!re.test(ext)) {
       continue
     }
     const path = lookup(plugin)
     if (path) {
       yield `--plugin=${path}`
+    } else if (required) {
+      await pipeline(stdin, stdout)
+      exit(0)
     }
   }
 
@@ -74,11 +82,12 @@ const argv = (function* () {
       yield* args
     }
   }
+  yield* positionals
 })()
 
 const { error, status, signal } = spawnSync(
   lookup(".bin", "prettier") ?? "prettier",
-  [...argv, ...positionals],
+  await Array.fromAsync(argv),
   {
     stdio: "inherit",
   },

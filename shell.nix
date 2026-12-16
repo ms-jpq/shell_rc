@@ -12,7 +12,7 @@ let
       )
       ++ [
         stable.bitwarden-cli
-        unstable.neovim
+        unstable.neovim-unwrapped
       ];
   };
 in

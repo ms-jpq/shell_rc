@@ -1,7 +1,7 @@
 { stable, unstable, ... }:
 {
   paths = [
-    unstable.neovim
+    unstable.neovim-unwrapped
     (stable.neovimUtils.packDir {
       nix = with stable.vimPlugins; {
         start = [
