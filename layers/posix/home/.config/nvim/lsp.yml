@@ -38,8 +38,6 @@ lemminx:
 #   filetypes:
 #     - markdown
 
-ltex_plus:
-
 texlab:
   settings:
     texlab:

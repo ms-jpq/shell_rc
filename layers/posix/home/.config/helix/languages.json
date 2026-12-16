@@ -125,8 +125,7 @@
     "latex": {
       "formatter": {
         "command": "latexindent"
-      },
-      "language-servers": ["ltex-ls-plus"]
+      }
     },
     "lua": {
       "formatter": {
@@ -142,15 +141,11 @@
         "command": "stylua"
       }
     },
-    "mail": {
-      "language-servers": ["ltex-ls-plus"]
-    },
     "markdown": {
       "formatter": {
         "args": ["--tabsize=2", "--filename", "%{buffer_name}"],
         "command": "markdown-fmt"
-      },
-      "language-servers": ["ltex-ls-plus"]
+      }
     },
     "nginx": {
       "file-types": ["nginx"],
