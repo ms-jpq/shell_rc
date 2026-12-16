@@ -6,7 +6,7 @@ shopt -s inherit_errexit
 SRC="$1"
 shift -- 1
 
-LIB="$HOME/.cache/helix-rt/nvim/pack"
+LIB="$HOME/.cache/helix-rt/nvim/pack/local"
 
 case "${1:-}" in
 --lazy)

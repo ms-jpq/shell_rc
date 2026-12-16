@@ -30,7 +30,7 @@ for ((I = 0; I < ${#COPIES[@]}; I += 2)); do
   "${CP[@]}" "${COPIES[I]}" "${COPIES[I + 1]}"
 done
 
-SNIPS_OUT="$CACHE/helix-rt/nvim/pack/opt/snips"
+SNIPS_OUT="$CACHE/helix-rt/nvim/pack/local/opt/snips"
 mkdir -p -- "$SNIPS_OUT"
 rsync --archive --no-perms --executability --exclude='.git' -- "$SNIPS/" "$SNIPS_OUT/"
 

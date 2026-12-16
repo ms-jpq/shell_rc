@@ -14,15 +14,5 @@ stable.buildEnv {
     ++ [
       stable.bitwarden-cli
       unstable.neovim
-      (stable.lib.hiPrio (
-        stable.python3.withPackages (
-          ps: with ps; [
-            pyyaml
-            tomli
-            tomli-w
-            types-pyyaml
-          ]
-        )
-      ))
     ];
 }

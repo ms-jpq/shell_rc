@@ -3,8 +3,6 @@
 package.apt: pkg.posix
 /nix: | package.apt
 
-$(SHARE)/tmux: | /usr/share/doc/python3-venv
-
 # $(TP)/pkg.posix: /etc/apt/sources.list.d/ubuntu_partner.list
 /etc/apt/sources.list.d/ubuntu_partner.list:
 	sudo -- tee -- '$@' <<-'EOF'

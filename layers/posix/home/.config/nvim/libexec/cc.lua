@@ -1,11 +1,13 @@
 #!/usr/bin/env -S -- nvim -l
 
+local lib = require "goto.lib"
 local cfg = vim.fs.dirname(vim.fs.dirname(arg[0]))
 local package = vim.fs.joinpath(cfg, "pack", "local", "start", "goto")
+
 vim.opt.rtp:append {
   cfg,
   package,
-  vim.fs.joinpath(vim.fn.stdpath "cache", "..", "helix-rt", "nvim", "pack", "start", "nvim-lspconfig"),
+  vim.fs.joinpath(lib.home, ".local", "nix", "share", "nvim", "site", "pack", "nix", "start", "nvim-lspconfig"),
 }
 
 require "lspconfig"

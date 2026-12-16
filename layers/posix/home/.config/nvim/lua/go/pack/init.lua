@@ -2,19 +2,9 @@ local async = require "goto.async"
 local autocmd = require "goto.autocmd"
 local lib = require "goto.lib"
 local proc = require "go.proc"
-local base = vim.fs.joinpath(lib.home, ".cache", "helix-rt", "nvim")
-local packed = vim.fs.joinpath(base, "pack")
-local opt = vim.fs.joinpath(packed, "opt")
 
-do
-  vim.opt.rtp:append { vim.fs.joinpath(opt, "*") }
-  vim.opt.packpath:append { packed }
-end
-
-do
-  lib.report(vim.cmd.packloadall)
-  proc.pack "theme"
-end
+lib.report(vim.cmd.packloadall)
+proc.pack "theme"
 
 autocmd.vim_enter(function()
   local lsp_on = proc.pack "lsps"
@@ -25,15 +15,13 @@ autocmd.vim_enter(function()
   async.scheduled()
 
   proc.pack "coq-nvim"
-  proc.pack "coq-3p"
-  proc.pack "fzf"
-  local globbed = vim.fn.globpath(opt, "*/plugin/*.{lua,vim}", true, true)
-  for _, file in pairs(globbed) do
-    vim.cmd.source(file)
+  for _, dir in ipairs(vim.fn.globpath(vim.o.packpath, "pack/{nix,local}/opt/*", true, true)) do
+    vim.cmd.packadd(vim.fs.basename(dir))
   end
 
+  proc.pack "coq-3p"
+  proc.pack "fzf"
   proc.pack "easyalign"
   proc.pack "gitsigns"
   proc.pack "treesitter"
-  -- lib.report(require, "go.pack.coq-3p")
 end)

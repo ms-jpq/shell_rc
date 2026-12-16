@@ -95,16 +95,16 @@ jobs:
 
       - uses: actions/setup-python@v5
 
-      - run: python -m pip install PyYAML tomli tomli-w
-
       - run: |-
           winget.exe install '--disable-interactivity' '--accept-source-agreements' '--accept-package-agreements' '--exact' '--id' 'ezwinports.make'
+          winget.exe install '--disable-interactivity' '--accept-source-agreements' '--accept-package-agreements' '--exact' '--id' 'MikeFarah.yq'
 
       - run: |-
           $Env:Path = @((Join-Path -Path $Env:LOCALAPPDATA 'Microsoft' 'WinGet' 'Links'), $Env:Path) | Join-String -Separator ([IO.Path]::PathSeparator)
           Get-Command -All -- bash
           Get-Command -All -- make
           Get-Command -All -- npm
+          yq.exe --version
 
       - run: |-
           $Env:Path = @((Join-Path -Path $Env:LOCALAPPDATA 'Microsoft' 'WinGet' 'Links'), $Env:Path) | Join-String -Separator ([IO.Path]::PathSeparator)

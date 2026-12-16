@@ -22,7 +22,6 @@ clobber: clean
 	rm -v -rf -- '$(VAR)' ./node_modules
 
 GOOS := darwin ubuntu nt
-CURL := curl --fail --location --remove-on-error --create-dirs --no-progress-meter
 VAR  := var
 TMP  := $(VAR)/tmp
 

@@ -1,10 +1,8 @@
-.PHONY: hammerspoon
+.PHONY: init
 
-$(VAR)/hammerspoon/EmmyLua.spoon/init.lua: | $(VAR)
-	URI='https://github.com/Hammerspoon/Spoons/raw/master/Spoons/EmmyLua.spoon.zip'
-	mkdir -v -p -- '$(VAR)/hammerspoon'
-	$(CURL) -- "$$URI" | bsdtar --extract --file - --directory '$(VAR)/hammerspoon'
+init: $(VAR)/nix
 
-hammerspoon: $(VAR)/hammerspoon/EmmyLua.spoon/init.lua
-	LUA='package.path = package.path .. ";$(CURDIR)/var/hammerspoon/?.spoon/init.lua"; hs.loadSpoon("EmmyLua")'
-	hs -a -q -c "$$LUA"
+INITD := layers/nix/home/.local/opt/initd
+
+$(VAR)/nix: init.nix default.nix $(INITD)/libexec/*.nix $(INITD)/packages/*/*.nix | $(VAR)
+	$${NIX_BUILD:-nix-build} --out-link '$@' -- '$<'
