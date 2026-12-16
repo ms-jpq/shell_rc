@@ -12,6 +12,7 @@
     gawk
     getopt
     gettext
+    git
     gnugrep
     gnumake
     gnupg
