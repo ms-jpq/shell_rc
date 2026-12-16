@@ -9,6 +9,8 @@ vim.g.fzf_layout = {
   },
 }
 
+vim.cmd.runtime "plugin/fzf.vim"
+
 vim.keymap.set({ "n" }, [[<leader>b]], fzf.buffers)
 vim.keymap.set({ "n" }, [[<leader>f]], fzf.files)
 vim.keymap.set({ "n" }, [[<leader>G]], fzf.git_files)

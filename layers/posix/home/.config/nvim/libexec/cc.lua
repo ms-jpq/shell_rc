@@ -7,7 +7,7 @@ local package = vim.fs.joinpath(cfg, "pack", "local", "start", "goto")
 vim.opt.rtp:append {
   cfg,
   package,
-  vim.fs.joinpath(lib.home, ".local", "nix", "share", "nvim", "site", "pack", "nix", "start", "nvim-lspconfig"),
+  vim.fs.joinpath(lib.home, ".local", "nix", "pack", "nix", "start", "nvim-lspconfig"),
 }
 
 require "lspconfig"
