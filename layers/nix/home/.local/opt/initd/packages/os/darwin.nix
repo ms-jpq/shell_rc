@@ -8,5 +8,6 @@
       pinentry_mac
       pstree
       qemu
+      rsync
     ];
 }

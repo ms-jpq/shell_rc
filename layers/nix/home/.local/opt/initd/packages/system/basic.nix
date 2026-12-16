@@ -26,7 +26,6 @@
     openssh
     parallel
     python3
-    rsync
     socat
     tmux
     tree

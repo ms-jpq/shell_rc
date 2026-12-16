@@ -8,6 +8,7 @@
 + openssh-server
 + packages-microsoft-prod
 + pipexec
++ rsync
 + run-one
 + sudo
 + zsh

@@ -2,10 +2,9 @@
 
 zsh: zsh.ubuntu
 
-/usr/bin/zsh: | pkg.posix
-
-ifneq ($(shell printf -- '%s' "$$SHELL"),/usr/bin/zsh)
-zsh.ubuntu: /usr/bin/zsh
-	USER="$${USER:-$$(whoami)}"
-	sudo -- chsh -s '$<' "$$USER"
+ZSH := $(LOCAL)/nix/bin/zsh
+ifneq ($(shell getent passwd "$$(id -u)" | cut -d: -f7),$(ZSH))
+zsh.ubuntu: | package.nix
+	[[ -x '$(ZSH)' ]]
+	sudo -- usermod --shell '$(ZSH)' "$$(id -un)"
 endif
