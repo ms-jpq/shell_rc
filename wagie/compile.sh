@@ -19,6 +19,7 @@ mkdir -p -- "$CONFIG" "$LOCAL" "$STUB" "$OUT/config.d" "$OUT/local.d"
 CP=(cp -a -f --)
 COPIES=(
   "$HOME_LAYER/.config/." "$CONFIG/"
+  "$NIX_LAYER/.config/." "$CONFIG/"
   "$NIX_LAYER/.local/." "$LOCAL/"
   "$DARWIN_LAYER/.config/hammerspoon" "$CONFIG/"
   "$HOME_LAYER/.zshenv" "$OUT/zshenv"
