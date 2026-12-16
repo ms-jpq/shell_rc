@@ -6,6 +6,6 @@ export PATH := $(LOCAL)/nix/bin:$(PATH)
 NIX_BUILD := $(if $(filter linux,$(OS)),sudo -- )nix-build
 
 package.nix: $(LOCAL)/nix
-$(LOCAL)/nix: default.nix $(wildcard libexec/*.nix packages/*.nix) | /nix
+$(LOCAL)/nix: default.nix $(wildcard libexec/*.nix packages/**/*.nix) | /nix
 	$(NIX_BUILD) --out-link '$@' -- '$<'
 endif
