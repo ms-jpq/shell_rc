@@ -5,5 +5,5 @@ build: ./docker/nt.Dockerfile
 	docker build --tag 'shell' --file '$<' -- .
 else
 build: ./docker/ubuntu.Dockerfile
-	docker buildx build --progress plain --output=type=cacheonly --file '$<' -- .
+	docker buildx build --output=type=cacheonly --progress=plain --file '$<' -- .
 endif
