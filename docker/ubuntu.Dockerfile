@@ -12,8 +12,7 @@ RUN apt-get update && \
   curl \
   jq \
   ca-certificates \
-  python3-venv \
-  pcp
+  python3-venv
 
 WORKDIR /srv
 COPY . /srv
