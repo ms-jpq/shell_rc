@@ -3,11 +3,10 @@
 
 import { ok } from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { constants, existsSync } from "node:fs"
-import { access } from "node:fs/promises"
+import { existsSync } from "node:fs"
 import { devNull, homedir } from "node:os"
 import { dirname, extname, join } from "node:path"
-import { cwd, execPath, stdin, stdout } from "node:process"
+import { cwd, stdin, stdout } from "node:process"
 import { pipeline } from "node:stream/promises"
 import { parseArgs } from "node:util"
 
@@ -33,12 +32,6 @@ const node_modules = join(
   "prettier",
   "node_modules",
 )
-const bin = join(node_modules, ".bin", "prettier")
-const managed = await access(bin, constants.X_OK).then(
-  () => true,
-  () => false,
-)
-
 const _parents = function* (path = cwd()) {
   const parent = dirname(path)
   yield path
@@ -78,11 +71,10 @@ const argv = (function* () {
   yield `--log-level=warn`
   yield `--ignore-path=${devNull}`
 
-  if (managed) {
-    for (const [plugin, re] of Object.entries(plugins)) {
-      if (ext.match(re)) {
-        yield `--plugin=${join(node_modules, plugin)}`
-      }
+  for (const [plugin, re] of Object.entries(plugins)) {
+    const path = join(node_modules, plugin)
+    if (ext.match(re) && existsSync(path)) {
+      yield `--plugin=${path}`
     }
   }
 
@@ -93,9 +85,7 @@ const argv = (function* () {
   }
 })()
 
-const [arg0, head] = managed ? [execPath, [bin]] : ["prettier", []]
-const execArgs = [...head, ...argv, ...positionals]
-const { error, status, signal } = spawnSync(arg0, execArgs, {
+const { error, status, signal } = spawnSync("prettier", [...argv, ...positionals], {
   stdio: "inherit",
 })
 

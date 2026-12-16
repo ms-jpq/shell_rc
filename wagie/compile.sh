@@ -3,10 +3,10 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-OUT="$1"
-SNIPS="$2"
-
-SELF="${0%/*}"
+OUT="$(realpath -ms -- "$1")"
+VAR="$(realpath -- "$2")"
+SELF="$(realpath -- "${0%/*}")"
+cd -- "$SELF/.."
 HOME_LAYER=./layers/posix/home
 DARWIN_LAYER=./layers/darwin/home
 CONFIG="$OUT/config"
@@ -14,7 +14,7 @@ LOCAL="$OUT/local"
 STUB="$OUT/layers/posix/home"
 CACHE="$OUT/cache"
 rm -fr -- "$OUT"
-mkdir -p -- "$CACHE" "$CONFIG" "$LOCAL" "$STUB"
+mkdir -p -- "$CACHE" "$CONFIG" "$LOCAL" "$STUB" "$OUT/config.d" "$OUT/local.d"
 
 CP=(cp -a -f --)
 COPIES=(
@@ -32,7 +32,22 @@ done
 
 SNIPS_OUT="$CACHE/helix-rt/nvim/pack/local/opt/snips"
 mkdir -p -- "$SNIPS_OUT"
-rsync --archive --no-perms --executability --exclude='.git' -- "$SNIPS/" "$SNIPS_OUT/"
+tar -C "$VAR/snips" --exclude=.git -cf - . | tar -C "$SNIPS_OUT" -xf -
+
+NVIM="$CONFIG/nvim"
+HELIX="$CONFIG/helix"
+"${CP[@]}" "$VAR/coq_nvim/lua/coq" "$NVIM/lua/coq"
+"${CP[@]}" "$VAR/coq.thirdparty/lua/coq_3p" "$NVIM/lua/coq_3p"
+
+./libexec/kitty.sh > "$CONFIG/kitty/conf.d/colours.conf"
+yq -p toml -o json '.' < "$VAR/helix/languages.toml" | jq --exit-status --from-file "$HELIX/libexec/languages.jq" --slurpfile user "$HELIX/languages.json" | yq -p json -o toml '.' > "$HELIX/languages.toml"
+yq -p yaml -o json '.' < "$NVIM/lsp.yml" > "$NVIM/apriori/lsp.json"
+"$NVIM/libexec/language-map.jq" --slurpfile lmap "$NVIM/language-map.json" < "$HELIX/languages.json" > "$NVIM/apriori/fmt.json"
+if command -v -- nvim > /dev/null; then
+  "$NVIM/libexec/ft_map.lua"
+else
+  printf -- '%s' '{}'
+fi > "$NVIM/apriori/mappings.json"
 
 COPIES=(
   bin
@@ -46,6 +61,9 @@ done
 
 ln -sTnf -- /dev/null "$STUB/.zshenv"
 
-BIN="$OUT/bin-link" "$CONFIG/helix/install/bin-link.sh"
+INITD="$HOME_LAYER/.local/opt/initd"
+mkdir -p -- "$LOCAL/opt/initd"
+"${CP[@]}" "$INITD/bin-src" "$LOCAL/opt/initd/"
+"$INITD/libexec/bin-link.sh" "$LOCAL/opt/initd/bin-src" "$LOCAL/bin"
 
 rm -fr -- "$CONFIG/tmux/sessions" "$CONFIG/nvim/test.lua" "$CONFIG/nvim/tests"

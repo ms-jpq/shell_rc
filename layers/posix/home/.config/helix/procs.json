@@ -1,13 +1,8 @@
 {
   "$": {
-    "bin-link.sh": [],
     "kotlin-lsp.kts": [],
     "prolog-ls.pro": [],
     "terraform.sh": []
-  },
-  "gem": {
-    "sorbet": [],
-    "steep": []
   },
   "npm": {
     "prettier": [
@@ -17,14 +12,17 @@
       "prettier-plugin-organize-imports",
       "prettier-plugin-tailwindcss"
     ],
-    "remark": ["remark-frontmatter", "remark-gfm"]
+    "remark": [
+      "remark",
+      "remark-frontmatter",
+      "remark-gfm",
+      "unist-util-visit",
+      "mdast-util-to-markdown"
+    ]
   },
   "pack": {
     "https://github.com/ms-jpq/coq.thirdparty": ["--lazy"],
     "https://github.com/ms-jpq/coq_nvim": ["--lazy"],
     "https://github.com/ms-jpq/snips": ["--lazy"]
-  },
-  "pip": {
-    "sortd": []
   }
 }

@@ -3,16 +3,10 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-: "${BIN?}"
+SRC="$1"
+DST="$2"
 
-BASE="${0%/*}/.."
-
-SRC="$BASE/bin"
-DST="$BIN"
-
-shopt -u failglob
 for F in "$SRC"/*; do
-  NAME="$(basename -- "$F")"
-  STEM="${NAME%.*}"
-  install -bD -- "$F" "$DST/$STEM"
+  NAME="${F##*/}"
+  ln -sTnfr -- "$F" "$DST/${NAME%.*}"
 done

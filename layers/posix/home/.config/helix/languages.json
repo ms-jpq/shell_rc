@@ -45,7 +45,7 @@
     },
     "dockerfile": {
       "formatter": {
-        "args": ["format", "--spaces=2"],
+        "args": ["format", "--spaces", "2", "/dev/stdin"],
         "command": "dockerfile-utils"
       }
     },
@@ -63,7 +63,7 @@
     "fsharp": {
       "formatter": {
         "args": ["%{buffer_name}"],
-        "command": "fantomas"
+        "command": "fantomas-fmt"
       }
     },
     "go": {
@@ -217,7 +217,7 @@
           "--stdin",
           "%{buffer_name}"
         ],
-        "command": "rubocop",
+        "command": "rubocop-fmt",
         "sandbox": {
           "network": true
         }

@@ -32,7 +32,7 @@ const cwd = join(
 )
 const json = {
   dependencies: Object.fromEntries(
-    [pkg, ...pkgs].map((p) => {
+    pkgs.map((p) => {
       const at = p.lastIndexOf("@")
       return at > 0 ? [p.slice(0, at), p.slice(at + 1)] : [p, "*"]
     }),

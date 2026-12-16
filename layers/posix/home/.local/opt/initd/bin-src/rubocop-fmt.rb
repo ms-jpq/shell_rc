@@ -9,8 +9,7 @@ if $PROGRAM_NAME != __FILE__
   return
 end
 
-helix = File.join(ENV.fetch('XDG_CONFIG_HOME'), 'helix')
-argv = ['--require', File.join(helix, 'bin', 'rubocop.rb'), *ARGV]
+argv = ['--require', File.realpath(__FILE__), *ARGV]
 gemfile = Bundler::SharedHelpers.in_bundle?
 
 if gemfile && File.read(gemfile).match?(/rubocop/)

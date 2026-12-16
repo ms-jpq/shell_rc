@@ -118,7 +118,7 @@ const _eslint = async (eslint = "", filename = "") => {
 
   const dir = dirname(fileURLToPath(import.meta.url))
   await _spawn(execPath, [
-    join(dir, "run-prettier"),
+    join(dir, "run-prettier.js"),
     "--tabsize=2",
     "--sort",
     "--filename",

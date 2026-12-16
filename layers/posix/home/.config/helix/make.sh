@@ -21,10 +21,8 @@ case "${RECUR:=""}" in
   declare -A -- MANS
   MANS=(
     [$]=install.sh
-    [gem]=gem.rb
     [npm]=npm.js
     [pack]=pack.sh
-    [pip]=pip.py
   )
   for KEY in "${!MANS[@]}"; do
     printf -- '%s\0' "$KEY" "${MANS["$KEY"]}"

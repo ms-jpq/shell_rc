@@ -9,11 +9,20 @@ SHELL := bash
 .ONESHELL:
 .SHELLFLAGS := --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar -c
 
-.DEFAULT_GOAL := sync
+.DEFAULT_GOAL := all
 
-.PHONY: clobber sync git clobber.git
+.PHONY: all wagie sync git clobber clobber.git clobber.wagie
 
-clobber: clobber.git
+VAR   := var
+LOCAL := $(wildcard ./compile.sh)
+ROOT  := $(if $(LOCAL),..,$(VAR)/shell_rc)
+OUT   := $(if $(LOCAL),../)$(VAR)/wagie
+
+all: wagie
+clobber: clobber.git clobber.wagie
+
+clobber.wagie:
+	rm -vfr -- '$(OUT)'
 
 define META_2D
 $(foreach line,$($1),$(eval $(call $2,$(firstword $(subst !, ,$(line))),$(lastword $(subst !, ,$(line))))))
@@ -38,21 +47,27 @@ endef
 
 define GIT_REPOS
 
-var/deepslop https://github.com/ms-jpq/deepslop
-var/fzf      https://github.com/junegunn/fzf
-var/shell_rc https://github.com/ms-jpq/shell_rc
+$(VAR)/coq.thirdparty  https://github.com/ms-jpq/coq.thirdparty
+$(VAR)/coq_nvim        https://github.com/ms-jpq/coq_nvim
+$(VAR)/deepslop        https://github.com/ms-jpq/deepslop
+$(VAR)/fzf             https://github.com/junegunn/fzf
+$(VAR)/helix           https://github.com/helix-editor/helix
+$(VAR)/snips           https://github.com/ms-jpq/snips
 
 endef
+
+ifeq ($(LOCAL),)
+$(eval $(call GIT_TEMPLATE,$(ROOT),https://github.com/ms-jpq/shell_rc))
+endif
 
 GIT_REPOS := $(shell tr -s -- ' ' '!' <<<'$(GIT_REPOS)')
 
 $(call META_2D,GIT_REPOS,GIT_TEMPLATE)
 
-sync: var/shell_rc/var/wagie
-var/shell_rc/var/wagie: var/shell_rc var/deepslop | git
-	rm -fr -- '$@'
-	make --directory '$<' -- '$(@F)'
+wagie: git
+	'$(ROOT)/wagie/compile.sh' '$(OUT)' '$(VAR)'
+	'$(VAR)/deepslop/wagie/compile.sh' '$(OUT)'
 
-	cp -a -f -- '$@/.' ./
-	'$@/link.sh' .
-	var/deepslop/wagie/compile.sh .
+sync: all
+	cp -a -f -- '$(OUT)/.' ./
+	'$(OUT)/link.sh' .

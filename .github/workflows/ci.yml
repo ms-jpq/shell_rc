@@ -29,11 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v5
-        with:
-          distribution: "microsoft"
-          java-version: "25"
-
       - run: |-
           curl --disable --fail --location --no-progress-meter -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc' | sudo -- gpg --batch --dearmor --yes --output /etc/apt/trusted.gpg.d/ms-jpq.gpg
           sudo -- tee -- /etc/apt/sources.list.d/ms-jpq.list <<-'EOF'
