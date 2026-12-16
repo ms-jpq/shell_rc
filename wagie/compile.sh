@@ -42,8 +42,7 @@ HELIX="$CONFIG/helix"
 "${CP[@]}" "$VAR/coq.thirdparty/lua/coq_3p" "$NVIM/lua/coq_3p"
 
 ./libexec/kitty.sh > "$CONFIG/kitty/conf.d/colours.conf"
-yq -p toml -o json '.' < "$VAR/helix/languages.toml" | jq --exit-status --from-file "$HELIX/libexec/languages.jq" --slurpfile user "$HELIX/languages.json" | yq -p json -o toml '.' > "$HELIX/languages.toml"
-yq -p yaml -o json '.' < "$NVIM/lsp.yml" > "$NVIM/apriori/lsp.json"
+yq -r '@json' < "$NVIM/lsp.yml" > "$NVIM/apriori/lsp.json"
 "$NVIM/libexec/language-map.jq" --slurpfile lmap "$NVIM/language-map.json" < "$HELIX/languages.json" > "$NVIM/apriori/fmt.json"
 if command -v -- nvim > /dev/null; then
   "$NVIM/libexec/ft_map.lua"

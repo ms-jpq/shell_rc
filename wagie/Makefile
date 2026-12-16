@@ -51,7 +51,6 @@ $(VAR)/coq.thirdparty  https://github.com/ms-jpq/coq.thirdparty
 $(VAR)/coq_nvim        https://github.com/ms-jpq/coq_nvim
 $(VAR)/deepslop        https://github.com/ms-jpq/deepslop
 $(VAR)/fzf             https://github.com/junegunn/fzf
-$(VAR)/helix           https://github.com/helix-editor/helix
 $(VAR)/snips           https://github.com/ms-jpq/snips
 
 endef
