@@ -35,6 +35,7 @@
 + junegunn.fzf
 + koalaman.shellcheck
 + Microsoft.PowerShell
++ MikeFarah.yq
 + Miller.Miller
 + ms-jpq.sad
 + muesli.duf

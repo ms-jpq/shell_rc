@@ -9,8 +9,8 @@ clobber.nvim:
 	rm -vfr -- $(NVIM)/apriori/{lsp,fmt,mappings}.json
 
 nvim: $(NVIM)/apriori/lsp.json
-$(NVIM)/apriori/lsp.json: $(NVIM)/libexec/languages.sh $(NVIM)/lsp.yml
-	'$<' < '$(NVIM)/lsp.yml' > '$@'
+$(NVIM)/apriori/lsp.json: $(NVIM)/lsp.yml makelib/nvim.mk
+	yq -p yaml -o json '.' < '$<' > '$@'
 
 nvim: $(NVIM)/apriori/fmt.json
 $(NVIM)/apriori/fmt.json: $(NVIM)/libexec/language-map.jq $(NVIM)/language-map.json $(HELIX)/languages.json

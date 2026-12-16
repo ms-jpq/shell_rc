@@ -34,5 +34,6 @@
     wget
     which
     xmlstarlet
+    yq-go
   ];
 }

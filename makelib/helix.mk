@@ -15,5 +15,7 @@ clobber.helix:
 	rm -vfr -- $(HELIX)/languages.toml $(VAR)/helix.lang.toml $(VAR)/helix
 
 helix: $(HELIX)/languages.toml
-$(HELIX)/languages.toml: $(HELIX)/libexec/languages.sh $(HELIX)/libexec/languages.jq $(VAR)/helix.lang.toml $(HELIX)/languages.json
-	'$(HELIX)/libexec/languages.sh'
+$(HELIX)/languages.toml: $(VAR)/helix.lang.toml $(HELIX)/libexec/languages.jq $(HELIX)/languages.json makelib/helix.mk
+	yq -p toml -o json '.' < '$<' |
+		jq --exit-status --from-file '$(HELIX)/libexec/languages.jq' --slurpfile user '$(HELIX)/languages.json' |
+		yq -p json -o toml '.' > '$@'
