@@ -10,5 +10,5 @@ fi
 
 cd -- "$HOME/.local/opt/initd"
 
-"${SUDO[@]}" nix-build --option tarball-ttl 0 --out-link "$HOME/.local/nix" -- default.nix
+"${SUDO[@]}" nix-build --out-link "$HOME/.local/nix" -- default.nix
 "${SUDO[@]}" nix-store --gc
