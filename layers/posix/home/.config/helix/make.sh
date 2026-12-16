@@ -21,13 +21,9 @@ case "${RECUR:=""}" in
   declare -A -- MANS
   MANS=(
     [$]=install.sh
-    [composer]=composer.php
-    [dotnet]=dotnet-tools.fsx
     [gem]=gem.rb
-    [go]=go.go
     [npm]=npm.js
     [pack]=pack.sh
-    [phar]=phar.php
     [pip]=pip.py
   )
   for KEY in "${!MANS[@]}"; do

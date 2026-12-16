@@ -28,15 +28,11 @@ typos_lsp:
   init_options:
     diagnosticSeverity: Information
 
-# harper_ls:
-
 lemminx:
   extensions:
     .xml: xml
   sandbox:
     network: true
-
-# marksman:
 
 # markdown:
 #   filetypes:
@@ -287,10 +283,6 @@ tflint:
 cobol_ls:
   cmd:
     - cobol-language-support
-    - pipeEnabled
-    - '-Dline.separator=\r\n'
-    - -Dlogback.statusListenerClass=ch.qos.logback.core.status.NopStatusListener
-    - -DserverType=NATIVE
 
 nginx_language_server:
 

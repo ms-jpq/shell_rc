@@ -42,13 +42,13 @@ jobs:
 
       - run: |-
           sudo -- apt-get update
-          sudo -- apt-get install --no-install-recommends --yes -- swi-prolog-nox gnucobol nix-bin nix-setup-systemd util-linux
+          sudo -- apt-get install --no-install-recommends --yes -- nix-bin nix-setup-systemd
           sudo -- apt purge --yes -- firefox
-          mkdir -p ~/.config/clojure/.cpcache
 
       - run: |-
-          TOOLS="$(sudo -- nix-shell --pure --run 'printenv -- PATH')"
-          printf -- %s "PATH=$TOOLS:$PATH" >> "$GITHUB_ENV"
+          export -- NIX_BUILD='sudo -- nix-build'
+          make init
+          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: make lint
 
@@ -70,21 +70,19 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
 
-      - uses: actions/setup-java@v5
-        with:
-          distribution: "microsoft"
-          java-version: "25"
+      - run: |-
+          make init
+          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
           rm -v -fr -- ~/.config ~/.cache ~/.local/share ~/.local/state ~/.local/opt
-          nix-shell --run './layers/darwin/home.sh'
-          mkdir -p ~/.config/clojure/.cpcache
+          ./layers/darwin/home.sh
 
-      - run: nix-shell --run 'make lint'
+      - run: make lint
 
-      - run: nix-shell --run './main.sh localhost -- all helix'
+      - run: ./main.sh localhost -- all helix
 
-      - run: nix-shell --run './main.sh localhost -- --debug'
+      - run: ./main.sh localhost -- --debug
 
   windows:
     runs-on: windows-2025
@@ -98,11 +96,6 @@ jobs:
       - uses: actions/setup-python@v5
 
       - run: python -m pip install PyYAML tomli tomli-w
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: "microsoft"
-          java-version: "25"
 
       - run: |-
           winget.exe install '--disable-interactivity' '--accept-source-agreements' '--accept-package-agreements' '--exact' '--id' 'ezwinports.make'

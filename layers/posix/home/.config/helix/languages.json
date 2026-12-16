@@ -99,7 +99,8 @@
     },
     "java": {
       "formatter": {
-        "command": "javafmt"
+        "args": ["-"],
+        "command": "google-java-format"
       }
     },
     "javascript": {
@@ -116,9 +117,10 @@
     },
     "kotlin": {
       "formatter": {
-        "args": ["2", "--stdin-name=%{buffer_name}", "-"],
+        "args": ["--stdin-name=%{buffer_name}", "-"],
         "command": "ktfmt"
-      }
+      },
+      "language-servers": ["kotlin-lsp"]
     },
     "latex": {
       "formatter": {
@@ -165,7 +167,11 @@
     },
     "perl": {
       "formatter": {
-        "args": ["--indent-columns=2"],
+        "args": [
+          "--standard-error-output",
+          "--standard-output",
+          "--indent-columns=2"
+        ],
         "command": "perltidy"
       }
     },
@@ -203,13 +209,13 @@
     "ruby": {
       "formatter": {
         "args": [
-          "%{buffer_name}",
           "--fail-level=fatal",
           "--stderr",
-          "--stdin",
           "--format=quiet",
           "--no-color",
-          "--autocorrect"
+          "--autocorrect",
+          "--stdin",
+          "%{buffer_name}"
         ],
         "command": "rubocop",
         "sandbox": {
@@ -278,6 +284,10 @@
       "config": {
         "globalStoragePath": "/var/tmp/intelephense"
       }
+    },
+    "julia": {
+      "args": [],
+      "command": "julia-lsp"
     },
     "lemminx": {
       "command": "lemminx"

@@ -4,16 +4,9 @@ open System
 open System.Diagnostics
 open System.IO
 
-let dotnet =
-    AppContext.BaseDirectory
-    |> Path.GetDirectoryName
-    |> Path.GetDirectoryName
-    |> Path.GetDirectoryName
-    |> Path.GetDirectoryName
-
 let bin =
     let home = Environment.GetEnvironmentVariable "HOME"
-    Path.Join(home, ".cache", "helix-rt", "dotnet", "fantomas", "fantomas")
+    Path.Join(home, ".local", "nix", "bin", "fantomas")
 
 let name = Environment.GetCommandLineArgs() |> Seq.item 2 |> Path.GetFileName
 let tmp = Directory.CreateTempSubdirectory()
@@ -26,7 +19,6 @@ try
         stdin.CopyTo out
 
     let cmd = ProcessStartInfo(bin, [ buf ], RedirectStandardOutput = true)
-    cmd.Environment.Add("DOTNET_ROOT", dotnet)
 
     use proc = Process.Start cmd
     proc.StandardOutput.ReadToEnd() |> ignore

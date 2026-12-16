@@ -2,28 +2,19 @@
 # frozen_string_literal: true
 # typed: strong
 
-require('English')
-require('rbconfig')
+require('bundler')
 
-$ARGV => [filename, *argv]
-
-parents = Pathname.pwd.join(File.basename(filename)).parent.ascend.to_a
-
-yml = '.rubocop.yml'
-conf = parents.lazy.map { it / yml }.find(-> { File.join(ENV.fetch('XDG_CONFIG_HOME'), 'helix', yml) }, &:file?)
-argv += ['--config', conf.to_s]
-cmd = [RbConfig.ruby, '-rrubocop', '-e', <<~RUBY, '--', *argv]
+if $PROGRAM_NAME != __FILE__
   ENV['RUBOCOP_TARGET_RUBY_VERSION'] ||= RuboCop::TargetRuby.supported_versions.max.to_s
-  exit(RuboCop::CLI.new.run)
-RUBY
-
-parents.each do
-  gem = it / 'Gemfile'
-  if gem.exist? && gem.read.match?(/rubocop/)
-    Dir.chdir(it)
-    exec(*%w[bundle exec --], *cmd)
-  end
+  return
 end
 
-ENV['GEM_PATH'] = File.join(Dir.home, *%w[.cache helix-rt ruby rubocop])
-exec(*cmd)
+helix = File.join(ENV.fetch('XDG_CONFIG_HOME'), 'helix')
+argv = ['--require', File.join(helix, 'bin', 'rubocop.rb'), *ARGV]
+gemfile = Bundler::SharedHelpers.in_bundle?
+
+if gemfile && File.read(gemfile).match?(/rubocop/)
+  exec('bundle', 'exec', '--', 'ruby', '-e', "load Gem.bin_path('rubocop', 'rubocop')", '--', *argv)
+end
+
+exec(File.join(Dir.home, *%w[.local nix bin rubocop]), *argv)

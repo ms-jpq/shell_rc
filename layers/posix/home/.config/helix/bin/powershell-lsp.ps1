@@ -4,8 +4,7 @@ Set-StrictMode -Version 'Latest'
 $ErrorActionPreference = 'Stop'
 $PSStyle.OutputRendering = 'PlainText'
 
-$root = $IsWindows ? $Env:TEMP : (Join-Path -Path $HOME '.cache')
-$lib = Join-Path -Path "$root" 'helix-rt' 'more' 'pwsh-es.ps1' 'lib'
+$lib = Join-Path -Path $HOME '.local' 'nix' 'lib' 'powershell-editor-services'
 $tmp = [IO.Directory]::CreateTempSubdirectory()
 
 $argv = @(

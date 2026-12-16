@@ -1,0 +1,4 @@
+{ unstable, ... }:
+{
+  paths = [ unstable.codex ];
+}

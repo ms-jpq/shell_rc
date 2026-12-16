@@ -1,4 +1,4 @@
 .PHONY: helix
 
 helix: | $(CONFIG)/helix
-	'$|/make.sh'
+	'$(CONFIG)/helix/make.sh'

@@ -1,9 +1,12 @@
 { stable, unstable, ... }:
 {
   paths = with stable; [
-    dotnet-sdk
-    unstable.fsautocomplete
-    unstable.omnisharp-roslyn
     fantomas
+    unstable.dotnet-sdk
+    unstable.fsautocomplete
+    (writeShellScriptBin "OmniSharp" ''
+      export -- OMNISHARPHOME="''${TMPDIR:-/tmp}"
+      exec -- ${lib.getExe' unstable.omnisharp-roslyn "OmniSharp"} "$@"
+    '')
   ];
 }
