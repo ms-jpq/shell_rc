@@ -14,7 +14,7 @@ SHELL := bash
 .PHONY: all wagie sync git clobber clobber.git clobber.wagie
 
 VAR   := var
-LOCAL := $(wildcard ./compile.sh)
+LOCAL := $(wildcard ../layers/posix/home/.config)
 ROOT  := $(if $(LOCAL),..,$(VAR)/shell_rc)
 OUT   := $(if $(LOCAL),../)$(VAR)/wagie
 
