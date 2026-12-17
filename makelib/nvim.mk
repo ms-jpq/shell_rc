@@ -9,17 +9,13 @@ clobber.nvim:
 	rm -vfr -- $(NVIM)/apriori/{lsp,fmt,mappings}.json
 
 nvim: $(NVIM)/apriori/lsp.json
-$(NVIM)/apriori/lsp.json: $(NVIM)/lsp.yml makelib/nvim.mk
-	yq -p yaml -o json '.' < '$<' > '$@'
+$(NVIM)/apriori/lsp.json: $(NVIM)/lsp.yml makelib/nvim.mk | $(BIN)
+	'$|/yq' -p yaml -o json '.' < '$<' > '$@'
 
 nvim: $(NVIM)/apriori/fmt.json
-$(NVIM)/apriori/fmt.json: $(NVIM)/libexec/language-map.jq $(NVIM)/language-map.json $(HELIX)/languages.json
-	'$<' --slurpfile lmap '$(NVIM)/language-map.json' < '$(HELIX)/languages.json' > '$@'
+$(NVIM)/apriori/fmt.json: $(NVIM)/libexec/language-map.jq $(NVIM)/language-map.json $(HELIX)/languages.json | $(BIN)
+	'$|/jq' --exit-status --from-file '$<' --slurpfile lmap '$(NVIM)/language-map.json' < '$(HELIX)/languages.json' > '$@'
 
 nvim: $(NVIM)/apriori/mappings.json
-$(NVIM)/apriori/mappings.json: $(NVIM)/libexec/ft_map.lua
-	if command -v -- nvim > /dev/null; then
-		'$<'
-	else
-		printf -- '%s' '{}'
-	fi  > '$@'
+$(NVIM)/apriori/mappings.json: $(NVIM)/libexec/ft_map.lua | $(BIN)
+	'$|/nvim' -l '$<' > '$@'

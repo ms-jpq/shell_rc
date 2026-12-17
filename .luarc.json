@@ -24,9 +24,7 @@
   "Lua.workspace.library": [
     "layers/posix/home/.config/nvim/lua",
     "layers/posix/home/.config/nvim/pack/local/start/goto/lua",
-    "${env:VIMRUNTIME}/lua",
-    "${env:HOME}/.local/nix/share/nvim/runtime/lua",
-    "/usr/share/nvim/runtime/lua",
+    "var/nix/share/nvim/runtime/lua",
     "var/hammerspoon/EmmyLua.spoon/annotations"
   ]
 }

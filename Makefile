@@ -24,7 +24,8 @@ clobber: clean
 GOOS := darwin ubuntu nt
 VAR  := var
 TMP  := $(VAR)/tmp
-PATH := $(abspath $(VAR)/nix/bin):$(PATH)
+BIN  := $(VAR)/nix/bin
+NIX   = $(if $(filter linux,$(OS)),sudo -- )nix
 
 $(VAR) $(TMP):
 	mkdir -v -p -- '$@'

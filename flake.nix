@@ -1,0 +1,27 @@
+{
+  outputs =
+    _:
+    let
+      inherit (import ./. { }) channels toolchains;
+      inherit (channels) stable unstable;
+
+      nix = stable.buildEnv {
+        name = "repo-tools";
+        paths =
+          (
+            with toolchains;
+            compress ++ conv ++ docker ++ javascript ++ lua ++ python ++ s3 ++ sh ++ toml ++ unix
+          )
+          ++ [
+            stable.bitwarden-cli
+            unstable.neovim-unwrapped
+          ];
+      };
+    in
+    {
+      packages.${builtins.currentSystem}.default = nix;
+      devShells.${builtins.currentSystem}.default = stable.mkShellNoCC {
+        packages = [ nix ];
+      };
+    };
+}

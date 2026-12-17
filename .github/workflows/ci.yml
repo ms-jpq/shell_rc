@@ -41,7 +41,6 @@ jobs:
           sudo -- apt purge --yes -- firefox
 
       - run: |-
-          export -- NIX_BUILD='sudo -- nix-build'
           make init
           printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
