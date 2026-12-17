@@ -3,12 +3,14 @@
 set -o pipefail
 shopt -s inherit_errexit
 
+INITD="$HOME/.local/opt/initd"
+NIX_PROFILE="$HOME/.local/nix"
+
 SUDO=()
 if [[ $OSTYPE == linux* ]]; then
   SUDO=(sudo --)
 fi
 
-cd -- "$HOME/.local/opt/initd"
-
-"${SUDO[@]}" nix-build --out-link "$HOME/.local/nix" -- default.nix
-"${SUDO[@]}" nix-store --gc
+"${SUDO[@]}" nix build --impure --no-write-lock-file --no-link --profile "$NIX_PROFILE" -- "$INITD"
+"${SUDO[@]}" nix profile wipe-history --profile "$NIX_PROFILE"
+"${SUDO[@]}" nix store gc

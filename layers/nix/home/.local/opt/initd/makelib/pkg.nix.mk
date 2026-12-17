@@ -3,10 +3,10 @@ pkg: package.nix
 
 ifneq ($(OS),nt)
 export PATH := $(LOCAL)/nix/bin:$(PATH)
-NIX_BUILD := $(if $(filter linux,$(OS)),sudo -- )nix-build
+NIX_BUILD := $(if $(filter linux,$(OS)),sudo -- )nix build
 
 helix: | package.nix
 package.nix: $(LOCAL)/nix
-$(LOCAL)/nix: default.nix libexec/*.nix packages/*/*.nix | /nix
-	$(NIX_BUILD) --out-link '$@' -- '$<'
+$(LOCAL)/nix: flake.nix libexec/*.nix packages/*/*.nix | /nix
+	$(NIX_BUILD) --impure --no-write-lock-file --no-link --profile '$@' -- .
 endif

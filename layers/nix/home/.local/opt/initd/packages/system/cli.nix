@@ -30,5 +30,4 @@
     watch
     wireguard-tools
   ];
-  pathsToLink = [ "/bin" ];
 }

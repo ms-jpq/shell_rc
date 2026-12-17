@@ -11,10 +11,4 @@
     universal-ctags
     w3m
   ];
-  pathsToLink = [
-    "/lib/sasl2"
-    "/libexec/aerc/filters"
-    "/share/aerc"
-    "/share/neomutt/oauth2"
-  ];
 }

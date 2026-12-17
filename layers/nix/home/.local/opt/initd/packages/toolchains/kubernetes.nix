@@ -4,5 +4,4 @@
     k9s
     kubectl
   ];
-  pathsToLink = [ "/share/k9s/skins" ];
 }

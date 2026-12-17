@@ -10,5 +10,4 @@
         "${mdx-language-server}/lib/node_modules/@mdx-js/language-server/node_modules";
     })
   ];
-  pathsToLink = [ "/share/remark" ];
 }

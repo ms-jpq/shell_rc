@@ -4,5 +4,4 @@
     powershell
     powershell-editor-services
   ];
-  pathsToLink = [ "/lib/powershell-editor-services" ];
 }

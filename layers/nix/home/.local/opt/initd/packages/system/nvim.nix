@@ -21,8 +21,4 @@
       };
     })
   ];
-  pathsToLink = [
-    "/share/nvim/runtime"
-    "/pack"
-  ];
 }
