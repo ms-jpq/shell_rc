@@ -1,6 +1,6 @@
-.PHONY: fmt systemd-fmt shfmt black prettier taplo luafmt
+.PHONY: fmt systemd-fmt shfmt black prettier taplo luafmt nixfmt
 
-fmt: systemd-fmt shfmt black prettier taplo luafmt
+fmt: systemd-fmt shfmt black prettier taplo luafmt nixfmt
 
 systemd-fmt:
 	./layers/posix/home/.local/bin/systemd-fmt.sh ./layers
@@ -21,3 +21,6 @@ taplo: $(BIN)
 
 luafmt: $(BIN)
 	git ls-files --deduplicate --stage -- '*.lua' | awk -- '$$1 !~ /^120000/ { print $$4 }' | tr -- '\n' '\0' | xargs -r -0 -n 1 -P 0 -- '$</stylua' --
+
+nixfmt: $(BIN)
+	git ls-files --deduplicate -z -- '*.nix' | xargs -r -0 -- '$</nixfmt' --
