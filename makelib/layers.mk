@@ -26,8 +26,8 @@ $(foreach dir,$(DIRS),$(foreach os,$(GOOS),$(eval $(call FS_TEMPLATE,$(os),$(dir
 
 define TAR_TEMPLATE
 
-$(TMP)/$1.$2.tar: $(TMP)/$1/$2
-	bsdtar --create --file '$$@' --directory '$$<' .
+$(TMP)/$1.$2.tar: $(TMP)/$1/$2 | $(BIN)
+	'$$|/tar' --create --file '$$@' --directory '$$<' .
 
 tar: $(TMP)/$1.$2.tar
 

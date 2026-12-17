@@ -8,10 +8,7 @@
       nix = stable.buildEnv {
         name = "repo-tools";
         paths =
-          (
-            with toolchains;
-            compress ++ conv ++ docker ++ javascript ++ lua ++ python ++ s3 ++ sh ++ toml ++ unix
-          )
+          (with toolchains; conv ++ docker ++ javascript ++ lua ++ python ++ s3 ++ sh ++ toml ++ unix)
           ++ [
             stable.bitwarden-cli
             unstable.neovim-unwrapped

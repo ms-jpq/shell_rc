@@ -25,7 +25,7 @@ GOOS := darwin ubuntu nt
 VAR  := var
 TMP  := $(VAR)/tmp
 BIN  := $(VAR)/nix/bin
-NIX   = $(if $(filter linux,$(OS)),sudo -- )nix
+NIX  := $(if $(filter linux%,$(shell printf -- '%s' "$$OSTYPE")),sudo -- )nix
 
 $(VAR) $(TMP):
 	mkdir -v -p -- '$@'
