@@ -14,6 +14,7 @@
           )
           ++ [
             stable.bitwarden-cli
+            stable.gnupg
             unstable.neovim-unwrapped
           ];
       };

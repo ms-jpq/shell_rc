@@ -15,14 +15,12 @@
     mosh
     mtr
     nmap
-    openssh
     openvpn
     poppler-utils
     pv
     rclone
     recutils
     rs
-    sequoia-sq
     socat
     tmux
     tree

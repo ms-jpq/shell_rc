@@ -15,7 +15,6 @@
     git
     gnugrep
     gnumake
-    gnupg
     gnused
     gnutar
     jq

@@ -8,7 +8,7 @@ STATE="$HOME/.local/state/notify-mails"
 
 if [[ -n ${RECURSION:-} ]]; then
   MAIL="$1"
-  ID="$(b3sum --length 16 -- "$MAIL" | cut -d ' ' -f 1)"
+  ID="$(b3sum --no-names --length 16 -- "$MAIL")"
   SID="$STATE/$ID"
   find "$STATE" -type f -mtime +7 -delete
 
