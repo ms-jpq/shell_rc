@@ -12,7 +12,7 @@ EXEC=(
   --preserve-status
   --kill-after 1s
   600s
-  "$HOME/.local/bin/mbsync"
+  mbsync
   -- "$CHANNEL"
 )
 
