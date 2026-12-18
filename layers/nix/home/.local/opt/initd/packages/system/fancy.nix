@@ -1,6 +1,10 @@
 { stable, ... }:
+let
+  withLocale = import ../../libexec/with-locale.nix stable "en_CA.UTF-8";
+in
 {
   paths = with stable; [
+    (withLocale senpai)
     bat
     bottom
     duf
@@ -15,7 +19,6 @@
     pspg
     ripgrep
     sad
-    senpai
     tidy-viewer
     tokei
     watchexec

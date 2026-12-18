@@ -1,7 +1,10 @@
 { stable, ... }:
+let
+  withLocale = import ../../libexec/with-locale.nix stable "en_CA.UTF-8";
+in
 {
   paths = with stable; [
-    k9s
+    (withLocale k9s)
     kubectl
   ];
 }

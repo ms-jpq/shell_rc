@@ -32,4 +32,4 @@ SANDBOX=(
   --dir "$HOME/Downloads:rw"
 )
 
-LC_ALL=en_CA.UTF-8 exec -- "${SANDBOX[@]}" -- aerc "$@"
+exec -- "${SANDBOX[@]}" -- aerc "$@"
