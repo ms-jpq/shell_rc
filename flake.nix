@@ -10,11 +10,20 @@
         paths =
           (
             with toolchains;
-            conv ++ docker ++ javascript ++ lua ++ toolchains.nix ++ python ++ s3 ++ sh ++ toml ++ unix
+            conv
+            ++ crypto
+            ++ docker
+            ++ javascript
+            ++ lua
+            ++ toolchains.nix
+            ++ python
+            ++ s3
+            ++ sh
+            ++ toml
+            ++ unix
           )
           ++ [
             stable.bitwarden-cli
-            stable.gnupg
             unstable.neovim-unwrapped
           ];
       };
