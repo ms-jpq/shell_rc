@@ -10,10 +10,11 @@ in
   paths = with stable; [
     swi-prolog
     (writeShellScriptBin "prolog-ls" ''
+      set -Eeuo pipefail
       exec -- ${swipl} -q -s ${lsp}/prolog/lsp_server.pl -g lsp_server:main -t halt -- stdio
     '')
     (writeShellScriptBin "prolog-fmt" ''
-      set -Eeu -o pipefail
+      set -Eeuo pipefail
       FILE="$(mktemp)"
       trap 'rm -fr -- "$FILE"' EXIT
       cat > "$FILE"

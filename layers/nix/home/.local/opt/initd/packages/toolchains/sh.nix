@@ -7,7 +7,7 @@
     shellcheck
     shfmt
     (writeShellScriptBin "awk-fmt" ''
-      set -o pipefail
+      set -Eeuo pipefail
       ${lib.getExe gawk} --pretty-print=/dev/stdout --file=/dev/stdin -- | ${lib.getExe gnused} -E -e 's#\t#  #g' --
     '')
   ];

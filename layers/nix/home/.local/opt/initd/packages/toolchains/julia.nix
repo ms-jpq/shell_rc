@@ -8,6 +8,7 @@ in
   paths = with stable; [
     julia-bin
     (writeShellScriptBin "julia-lsp" ''
+      set -Eeuo pipefail
       exec -- ${lib.getExe julia-bin} --startup-file=no --project=${project} -e 'using LanguageServer; runserver()' -- "$@"
     '')
   ];

@@ -6,6 +6,7 @@ in
 {
   paths = with stable; [
     (writeShellScriptBin "svelteserver" ''
+      set -Eeuo pipefail
       exec -- ${lib.getExe nodejs} ${modules}/svelte-language-server/bin/server.js "$@"
     '')
   ];

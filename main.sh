@@ -1,6 +1,6 @@
 #!/usr/bin/env -S -- bash
 
-set -Eeu -o pipefail
+set -Eeuo pipefail
 shopt -s dotglob nullglob extglob globstar inherit_errexit
 
 if [[ -z ${UNDER:-} ]]; then
