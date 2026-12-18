@@ -83,6 +83,7 @@ RO_BIND=(
   "$HOME/.local/libexec"
   "$HOME/.local/lprofile.d"
   "$HOME/.local/nix"
+  "$HOME/.local/opt/initd/bin-src"
   "$HOME/.local/opt/initd/libexec"
 
   "$XDG_CONFIG_HOME/bat"
