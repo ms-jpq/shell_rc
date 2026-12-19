@@ -1,7 +1,8 @@
 { stable, ... }:
 {
   paths = with stable; [
-    (curl.override { openssl = openssl_oqs; })
+    # (curl.override { openssl = openssl_oqs; })
+    curl
     b3sum
     bash
     coreutils
