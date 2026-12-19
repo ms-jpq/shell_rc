@@ -16,26 +16,24 @@ After maildirs have been provisioned
 
 ```
 AuthMechs XOAUTH2
-PassCmd "~/.local/opt/isync/oauth.sh -- ~/.local/state/isync/<email>.oauth.gpg"
+PassCmd "mutt-oauth2 -- ~/.local/state/isync/<email>.oauth.gpg"
 ```
 
 ### New token
 
 ```bash
-~/.local/opt/isync/oauth.sh --verbose --provider microsoft \
+mutt-oauth2 --verbose --provider microsoft \
   --authorize \
   --client-id '<client_id>' \
   --email '<email>' \
   --authflow localhostauthcode \
-  --
-  '~/.local/state/isync/<email>.oauth.gpg'
+  -- "$HOME/.local/state/isync/<email>.oauth.gpg"
 ```
 
 ### Verify token
 
 ```bash
-~/.local/opt/isync/oauth.sh --verbose --provider microsoft \
+mutt-oauth2 --verbose --provider microsoft \
   --test \
-  --
-  '~/.local/state/isync/<email>.oauth.gpg'
+  -- "$HOME/.local/state/isync/<email>.oauth.gpg"
 ```

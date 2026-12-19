@@ -10,6 +10,10 @@ in
     pandoc
     universal-ctags
     w3m
+    (writeShellScriptBin "mutt-oauth2" ''
+      set -Eeuo pipefail
+      exec -- ${python3}/bin/python3 ${neomutt}/share/neomutt/oauth2/mutt_oauth2.py "$@"
+    '')
     (symlinkJoin {
       name = "isync";
       paths = [ isync ];

@@ -34,12 +34,11 @@ def _lock() -> Lock:
 
 @lru_cache(maxsize=1)
 def _auth(authn: str, user: str, now: int) -> bytes:
-    parent = _FILE.parent
-    state = Path.home() / ".local" / "state" / parent.name
+    state = Path.home() / ".local" / "state" / _FILE.parent.name
 
     match authn:
         case "oauth":
-            argv = (parent / "oauth.sh", "--", state / f"{user}.oauth.gpg")
+            argv = ("mutt-oauth2", "--", state / f"{user}.oauth.gpg")
             try:
                 out = check_output(argv, text=True, timeout=_MINUTE, stderr=STDOUT)
             except CalledProcessError as e:

@@ -9,7 +9,7 @@ TLSType IMAPS
 AuthMechs XOAUTH2
 Host ${IMAP_HOST}
 User ${USERNAME}
-PassCmd "~/.local/opt/isync/oauth.sh -- ~/.local/state/isync/<email>.oauth.gpg"
+PassCmd "mutt-oauth2 -- ~/.local/state/isync/<email>.oauth.gpg"
 
 MaildirStore ${ACCOUNT}-local
 SubFolders Verbatim
