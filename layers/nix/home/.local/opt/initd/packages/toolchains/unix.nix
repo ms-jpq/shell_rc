@@ -1,10 +1,10 @@
 { stable, ... }:
 {
   paths = with stable; [
+    (curl.override { openssl = openssl_oqs; })
     b3sum
     bash
     coreutils
-    curl
     dash
     diffutils
     findutils
@@ -18,6 +18,7 @@
     gnused
     gnutar
     jq
+    libossp_uuid
     moreutils
     parallel
     wget
