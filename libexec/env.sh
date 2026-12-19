@@ -3,6 +3,9 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+HARDWARE_CONF='/etc/nixos/hardware-configuration.nix'
+HARDWARE_NIX=''
+
 case "$OSTYPE" in
 linux*)
   # shellcheck disable=SC1091
@@ -10,6 +13,9 @@ linux*)
   NPROC="$(nproc)"
   MEMBYTES_KB="$(awk '/MemTotal/ { print $2 }' < /proc/meminfo)"
   MEMBYTES=$((MEMBYTES_KB * 1024))
+  if [[ -f $HARDWARE_CONF ]]; then
+    HARDWARE_NIX="$(< "$HARDWARE_CONF")"
+  fi
   ;;
 darwin*)
   ID="$(sw_vers -productName)"
@@ -44,4 +50,5 @@ ENV_NPROC=${NPROC@Q}
 ENV_OSTYPE=${OSTYPE@Q}
 ENV_VERSION_CODENAME=${VERSION_CODENAME@Q}
 ENV_VERSION_ID=${VERSION_ID@Q}
+ENV_HARDWARE_NIX=${HARDWARE_NIX@Q}
 EOF
