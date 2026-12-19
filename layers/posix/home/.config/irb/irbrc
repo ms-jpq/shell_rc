@@ -26,7 +26,6 @@ IRB.conf[:USE_AUTOCOMPLETE] = false
   logger
   net/http
   open3
-  openssl
   optparse
   ostruct
   pathname
