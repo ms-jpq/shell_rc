@@ -28,7 +28,7 @@ darwin*)
 msys | cygwin)
   PATH="/usr/bin:$PATH"
   : "${USERPROFILE?}"
-  : "${PROGRAMDATA?}"
+  : "${PROGRAMDATA:=${ProgramData?}}"
 
   HOME="$USERPROFILE"
   SSH_DIR="$(cygpath -u -- "$PROGRAMDATA")/ssh"
