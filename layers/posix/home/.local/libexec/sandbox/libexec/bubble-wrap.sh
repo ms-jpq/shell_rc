@@ -98,6 +98,7 @@ RO_BIND=(
   "$XDG_CONFIG_HOME/mpv"
   "$XDG_CONFIG_HOME/mypy"
   "$XDG_CONFIG_HOME/npm"
+  "$XDG_CONFIG_HOME/nix"
   "$XDG_CONFIG_HOME/nvim"
   "$XDG_CONFIG_HOME/powershell"
   "$XDG_CONFIG_HOME/psql"

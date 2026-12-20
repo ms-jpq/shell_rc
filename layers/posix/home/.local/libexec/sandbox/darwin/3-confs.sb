@@ -33,6 +33,7 @@
     (xdg-config "mpv")
     (xdg-config "mypy")
     (xdg-config "npm")
+    (xdg-config "nix")
     (xdg-config "nvim")
     (xdg-config "powershell")
     (xdg-config "psql")
