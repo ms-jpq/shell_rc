@@ -89,6 +89,7 @@ set +a
 printf -- '%s\n' "$ENV"
 
 : "${ENV_HOME?}"
+: "${ENV_ID?}"
 : "${ENV_OSTYPE?}"
 
 case "$ENV_OSTYPE" in
@@ -96,7 +97,21 @@ darwin*)
   OS=darwin
   ;;
 linux*)
-  OS=ubuntu
+  case "$ENV_ID" in
+  nix | nixos)
+    INITD="$ENV_HOME/.local/opt/initd"
+    tar --create --directory var/tmp/nixos/home -- . | shell tar --extract --no-overwrite-dir --keep-directory-symlink --directory "$ENV_HOME"
+    shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" NIX=nix "$@"
+    exit
+    ;;
+  ubuntu | debian)
+    OS=ubuntu
+    ;;
+  *)
+    set -x
+    exit 2
+    ;;
+  esac
   ;;
 msys | cygwin)
   OS=nt

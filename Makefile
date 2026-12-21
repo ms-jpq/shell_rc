@@ -21,7 +21,7 @@ clobber: clean
 	shopt -u failglob
 	rm -v -rf -- '$(VAR)' ./node_modules
 
-GOOS  := darwin ubuntu nt
+GOOS  := darwin ubuntu nixos nt
 VAR   := var
 TMP   := $(VAR)/tmp
 BIN   := $(VAR)/nix/bin
