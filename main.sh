@@ -101,7 +101,7 @@ linux*)
   nix | nixos)
     INITD="$ENV_HOME/.local/opt/initd"
     tar --create --directory var/tmp/nixos/home -- . | shell tar --extract --no-overwrite-dir --keep-directory-symlink --directory "$ENV_HOME"
-    shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" NIX=nix "$@"
+    shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" "$@"
     exit
     ;;
   ubuntu | debian)

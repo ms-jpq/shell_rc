@@ -25,6 +25,8 @@ jobs:
 
   ubuntu:
     runs-on: ubuntu-latest
+    env:
+      NIX_SUDO: "1"
 
     steps:
       - uses: actions/checkout@v5
