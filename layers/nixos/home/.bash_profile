@@ -6,7 +6,6 @@ if [[ $- == *i* ]] && [[ -x ~/.local/nix/bin/zsh ]]; then
 fi
 
 if [[ -r ~/.bashrc ]]; then
-  unalias -- l ll ls 2>/dev/null || :
   # shellcheck disable=SC1090
   source -- ~/.bashrc
 fi
