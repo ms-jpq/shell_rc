@@ -21,12 +21,13 @@ clobber: clean
 	shopt -u failglob
 	rm -v -rf -- '$(VAR)' ./node_modules
 
-GOOS  := darwin ubuntu nixos nt
-VAR   := var
-TMP   := $(VAR)/tmp
-BIN   := $(VAR)/nix/bin
-TOOLS := $(wildcard $(BIN)/)
-NIX   := $(if $(filter linux%,$(shell printf -- '%s' "$$OSTYPE")),sudo -- )nix
+GOOS     := darwin ubuntu nixos nt
+VAR      := var
+TMP      := $(VAR)/tmp
+BIN      := $(VAR)/nix/bin
+TOOLS    := $(wildcard $(BIN)/)
+NIX_SUDO ?=
+NIX      := $(if $(NIX_SUDO),sudo -- )nix
 
 $(VAR) $(TMP):
 	mkdir -v -p -- '$@'

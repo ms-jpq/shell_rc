@@ -3,7 +3,7 @@
 conf: conf.posix
 conf.posix: $(CONFIG)/git/config
 
-$(CONFIG)/git/config: | package.nix
+$(CONFIG)/git/config: | pkg
 	git config --file '$@' -- include.path user_config
 	git config --file '$@' -- commit.gpgSign true
 	git config --file '$@' -- tag.gpgSign true

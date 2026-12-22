@@ -1,6 +1,0 @@
-# + containerd.io
-# + cuda-drivers-550
-# + cuda-toolkit
-# + docker-ce
-# + docker-compose-plugin
-# + nvidia-container-toolkit
