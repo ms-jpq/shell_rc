@@ -1,9 +1,6 @@
 { stable, ... }:
 let
-  lsp = fetchGit {
-    url = "https://github.com/jamesnvc/lsp_server";
-    shallow = true;
-  };
+  lsp = fetchTarball "https://github.com/jamesnvc/lsp_server/archive/HEAD.tar.gz";
   swipl = stable.lib.getExe' stable.swi-prolog "swipl";
 in
 {
