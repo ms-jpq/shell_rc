@@ -34,7 +34,8 @@ function! cole#block(group, open, close, ...) abort
   call cole#native()
   let group = empty(a:group) ? get(b:, 'current_syntax', &l:filetype) . 'Comment' : a:group
   call s:block_markers(a:open, a:close)
-  let children = ['coleBlockOpen', 'coleBlockClose', '@Spell']
+  execute 'syntax match coleBlockInlineClose +\%(' . a:open . '.\{-}\)\@<=' . a:close . '+ contained conceal cchar=┘'
+  let children = ['coleBlockOpen', 'coleBlockClose', 'coleBlockInlineClose', '@Spell']
   let flags = ''
   for item in a:000
     if item ==# 'contained'

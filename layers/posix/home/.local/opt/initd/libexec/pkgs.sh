@@ -40,7 +40,9 @@ for MANAGER in winget apt-get brew; do
   RM=()
   while IFS=$' \t\r' read -r ACTION PKG; do
     case "$ACTION" in
-    '' | '#'*) ;;
+    '' | '#'*)
+      continue
+      ;;
     +)
       if [[ -z ${PRESENT["$PKG"]:-} ]]; then
         ADD+=("$PKG")
@@ -63,6 +65,7 @@ for MANAGER in winget apt-get brew; do
     for PKG in "${RM[@]}"; do
       winget uninstall --disable-interactivity --accept-source-agreements --id "$PKG"
     done
+    ERROR_INTERNET_TIMEOUT='0x80072EE2'
     WINGET=(
       winget install
       --source winget
@@ -74,6 +77,10 @@ for MANAGER in winget apt-get brew; do
     for PKG in "${ADD[@]}"; do
       STATUS=0
       "${WINGET[@]}" "$PKG" || STATUS=$?
+      if ((STATUS == (ERROR_INTERNET_TIMEOUT & 255))); then
+        STATUS=0
+        "${WINGET[@]}" "$PKG" || STATUS=$?
+      fi
       if ((STATUS != 0 && STATUS != (0x8A150061 & 255))); then
         printf -- '%s%s\n' '!!! --id ' "${PKG@Q}" >&2
         exit 1

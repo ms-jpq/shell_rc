@@ -164,13 +164,25 @@ for _, language in ipairs {
   end)
 end
 
+for _, language in ipairs { "html", "xml" } do
+  T.test({ language .. " distinguishes inline and multiline comment endings" }, function()
+    syntax(language, { "  <!--dog-->", "  <!--", "  dog", "  -->" })
+    concealed {
+      { row = 1, col = 3, char = "┌" },
+      { row = 1, col = 10, char = "┘" },
+      { row = 2, col = 3, char = "┌" },
+      { row = 4, col = 3, char = "└" },
+    }
+  end)
+end
+
 for _, language in ipairs { "dart", "kotlin", "rust", "scala", "swift" } do
   T.test({ language .. " preserves nested block comment boundaries" }, function()
     syntax(language, { "/* outer", " /* inner */", " * outer", " */", " *ptr" })
     concealed {
       { row = 1, col = 1, char = "┌" },
       { row = 2, col = 2, char = "┌" },
-      { row = 2, col = 11, char = "└" },
+      { row = 2, col = 11, char = "┘" },
       { row = 3, col = 2, char = "│" },
       { row = 4, col = 2, char = "└" },
     }
