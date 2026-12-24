@@ -27,7 +27,6 @@ ok(tabsize)
 const root = dirname(resolve(filename))
 
 const plugins = {
-  [join("@prettier", "plugin-xml", "src", "plugin.js")]: [/^xml$/, true],
   [join("@typespec", "prettier-plugin-typespec", "dist", "index.js")]: [
     /^(tsp|typespec)$/,
     true,

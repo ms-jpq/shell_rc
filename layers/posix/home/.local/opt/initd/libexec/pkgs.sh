@@ -30,7 +30,7 @@ for MANAGER in winget apt-get brew; do
   esac
 
   PRESENT=()
-  while IFS= read -r PKG; do
+  while IFS=$'\r' read -r PKG; do
     if [[ -n $PKG ]]; then
       PRESENT["$PKG"]=1
     fi
@@ -38,7 +38,7 @@ for MANAGER in winget apt-get brew; do
 
   ADD=()
   RM=()
-  while read -r ACTION PKG; do
+  while IFS=$' \t\r' read -r ACTION PKG; do
     case "$ACTION" in
     '' | '#'*) ;;
     +)
