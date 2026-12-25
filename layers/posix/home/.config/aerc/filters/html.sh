@@ -44,7 +44,7 @@ ARGV=(
 SED=(
   sed -E
   -e $'s/[\u2007\u200b\u034f\u200c\u202b]/ /g'
-  -e '/[[:space:]]+$/d'
+  -e 's/[[:space:]]+$//'
 )
 
 "${ARGV[@]}" | if [[ -n ${AERC_MIME_TYPE:-} ]]; then
