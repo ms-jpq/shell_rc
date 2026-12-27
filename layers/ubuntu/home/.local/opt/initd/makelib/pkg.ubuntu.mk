@@ -7,7 +7,7 @@ export NIX_SUDO := 1
 	EOF
 
 /etc/apt/trusted.gpg.d/ms-jpq.gpg:
-	$(CURL) -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc' | sudo -- gpg --batch --dearmor --yes --output '$@'
+	$(CURL) --retry 3 -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc' | sudo -- gpg --batch --dearmor --yes --output '$@'
 
 pkg: /etc/apt/sources.list.d/ms-jpq.list
 /etc/apt/sources.list.d/ms-jpq.list: | /etc/apt/trusted.gpg.d/ms-jpq.gpg
