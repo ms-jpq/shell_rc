@@ -66,7 +66,7 @@ gpg --export-ssh-key -- '<subkey>'!
 
 ### Agent
 
-Must use `[S]` signing subkey's keygrip
+Must use `[A]` signing subkey's keygrip
 
 ```bash
 # Add '<subkey>' keygrip

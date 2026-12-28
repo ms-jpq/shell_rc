@@ -2,4 +2,4 @@
 k9s:
   ui:
     enableMouse: true
-    skin: rose-pine-dawn
+    skin: ../../../.local/nix/share/k9s/skins/rose-pine-dawn
