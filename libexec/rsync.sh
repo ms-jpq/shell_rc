@@ -3,28 +3,60 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-SRC="$2"
-DST="$3"
-REMOTE="${DST%%:*}"
-SINK="${DST#*:}"
+REMOTE="$2"
+SRC="$3"
+SINK="$4"
 
-# shellcheck disable=SC1003
-if [[ $REMOTE == 'localhost' ]]; then
-  PATH="/usr/bin:$PATH"
-  RSH=()
-  TAR='tar'
-  SINK="$(cygpath --absolute --mixed --windows "$SINK")"
-else
-  # shellcheck disable=SC2206
-  RSH=($1 "$REMOTE")
-  TAR='"%PROGRAMFILES%\Git\usr\bin\tar"'
-  SINK="\"$SINK\""
+TAR=tar
+CONN=("${@:5}")
+RSH=()
+
+printf -- '%s >>> %s:%s\n' "${SRC@Q}" "$REMOTE" "${SINK@Q}"
+if [[ $REMOTE != localhost ]]; then
+  RSH+=("${CONN[@]}" "$REMOTE")
 fi
+
+case "$1" in
+darwin)
+  if [[ $REMOTE != localhost ]]; then
+    SINK="$REMOTE:$SINK"
+  fi
+  RSYNC=(
+    rsync
+    --recursive
+    --keep-dirlinks
+    --links
+    --executability
+    --times
+    --rsh "${CONN[*]@Q}"
+  )
+  exec -- "${RSYNC[@]}" -- "$SRC" "$SINK"
+  ;;
+ubuntu | nixos)
+  if [[ $REMOTE != localhost ]]; then
+    SINK="${SINK@Q}"
+  fi
+  ;;
+nt)
+  if [[ $REMOTE == localhost ]]; then
+    PATH="/usr/bin:$PATH"
+    SINK="$(cygpath --absolute --mixed --windows "$SINK")"
+  else
+    TAR='"%PROGRAMFILES%\Git\usr\bin\tar"'
+    SINK="\"$SINK\""
+  fi
+  ;;
+*)
+  set -x
+  exit 2
+  ;;
+esac
 
 UNTAR=(
   "$TAR"
   --extract
-  --preserve-permissions
+  --no-overwrite-dir
+  --no-same-owner
   --keep-directory-symlink
   --directory
   "$SINK"
