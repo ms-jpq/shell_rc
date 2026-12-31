@@ -29,19 +29,14 @@ backup)
   TMP="$(mktemp -d)"
   ;;
 restore)
-  case "$#:${2:-}" in
-  1:)
-    TMP="$(mktemp -d "$PWD/s9.XXXXXXXXXX")"
-    ;;
-  3:--target)
-    TARGET="$(realpath -- "$3")"
-    exec -- "$PREP" install "$TARGET"
-    ;;
-  *)
-    printf -- 'Usage: s9 restore [--target DIR]\n' >&2
+  if (($# != 1)); then
+    printf -- 'Usage: s9 restore\n' >&2
     exit 2
-    ;;
-  esac
+  fi
+  TMP="$(mktemp -d "$PWD/s9.XXXXXXXXXX")"
+  s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
+  printf -- '%s\n' "$TMP"
+  exit
   ;;
 push)
   printf -- 'Push is not implemented yet.\n' >&2
@@ -54,14 +49,6 @@ push)
 esac
 
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
-
-if [[ $ACTION == restore ]]; then
-  s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
-  "$PREP" restore "$TMP"
-  trap - EXIT
-  printf -- '%s\n' "$TMP"
-  exit
-fi
 
 BACKUP="$TMP/backup.gpg"
 ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
@@ -78,7 +65,7 @@ FILES=(
   ~/.ssh/!(known_hosts|agent)
 )
 
-"$PREP" "$ACTION" "$TMP" "${FILES[@]}"
+"$PREP" "$TMP" "${FILES[@]}"
 
 OPTS=(--delete)
 BW='bitwarden.json.gpg'
