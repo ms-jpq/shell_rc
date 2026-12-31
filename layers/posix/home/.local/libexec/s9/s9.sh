@@ -4,16 +4,18 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob
 
+ACTION="${1:-ls}"
 SELF="$(realpath -- "$0")"
+
 PREP="${SELF%/*}/s3-prep.sh"
 SYNC=("${SELF%/*}/rsync.sh" s3)
+
+export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
 BUCKET='s3://kfc-home'
 
-export -- AWS_REGION='ca-west-1'
-export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
-
-case "${1:-}" in
-'' | s3 | ls)
+umask 077
+case "$ACTION" in
+s3 | ls)
   exec -- s5cmd ls --humanize -- "$BUCKET/*"
   ;;
 rmfr)
@@ -23,7 +25,27 @@ rmfr)
   fi
   exit 130
   ;;
-push | pull)
+backup)
+  TMP="$(mktemp -d)"
+  ;;
+restore)
+  case "$#:${2:-}" in
+  1:)
+    TMP="$(mktemp -d "$PWD/s9.XXXXXXXXXX")"
+    ;;
+  3:--target)
+    TARGET="$(realpath -- "$3")"
+    exec -- "$PREP" install "$TARGET"
+    ;;
+  *)
+    printf -- 'Usage: s9 restore [--target DIR]\n' >&2
+    exit 2
+    ;;
+  esac
+  ;;
+push)
+  printf -- 'Push is not implemented yet.\n' >&2
+  exit 2
   ;;
 *)
   set -x
@@ -31,9 +53,16 @@ push | pull)
   ;;
 esac
 
-umask 077
-TMP="$(mktemp -d)"
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
+
+if [[ $ACTION == restore ]]; then
+  s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
+  "$PREP" restore "$TMP"
+  trap - EXIT
+  printf -- '%s\n' "$TMP"
+  exit
+fi
+
 BACKUP="$TMP/backup.gpg"
 ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
 
@@ -49,25 +78,18 @@ FILES=(
   ~/.ssh/!(known_hosts|agent)
 )
 
-if [[ $1 == push ]]; then
-  "$PREP" push "$TMP" "${FILES[@]}"
+"$PREP" "$ACTION" "$TMP" "${FILES[@]}"
 
-  OPTS=(--delete)
-  BW='bitwarden.json.gpg'
-  if command -v -- bw > /dev/null; then
-    bw export --format json --raw | "${ENCRYPT[@]}" --output "$TMP/$BW"
-  else
-    OPTS+=(--exclude "$BW")
-  fi
-
-  KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
-  readarray -t CERTS <<< "$KEYS"
-  sq --batch key export "${CERTS[@]}" | "${ENCRYPT[@]}" --output "$BACKUP"
-
-  "${SYNC[@]}" "$TMP/" / "$BUCKET" "${OPTS[@]}"
+OPTS=(--delete)
+BW='bitwarden.json.gpg'
+if command -v -- bw > /dev/null; then
+  bw export --format json --raw | "${ENCRYPT[@]}" --output "$TMP/$BW"
 else
-  s5cmd cp -- "$BUCKET/*" "$TMP/"
-  "$PREP" pull "$TMP"
-
-  sq --batch --quiet decrypt "$BACKUP" | sq --batch key import
+  OPTS+=(--exclude "$BW")
 fi
+
+KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
+readarray -t CERTS <<< "$KEYS"
+sq --batch key export "${CERTS[@]}" | "${ENCRYPT[@]}" --output "$BACKUP"
+
+"${SYNC[@]}" "$TMP/" / "$BUCKET" "${OPTS[@]}"

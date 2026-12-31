@@ -14,7 +14,7 @@ ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
 DECRYPT=(sq --batch --quiet decrypt)
 
 case "$ACTION" in
-push)
+backup)
   for F in "$@"; do
     # shellcheck disable=SC2088
     REL="~/${F#"$HOME"}"
@@ -41,12 +41,16 @@ push)
     fi
   done
   ;;
-pull)
-  REL="$TMP/~"
-  for F in "$REMOTES.gpg" "$REL"/**/*.gpg; do
+restore)
+  for F in "$TMP"/**/*.gpg; do
     "${DECRYPT[@]}" --output "${F%.gpg}" "$F"
     rm -- "$F"
   done
+  ;;
+install)
+  REL="$TMP/~"
+  readarray -t -d '' -- LINES < "$REMOTES"
+  sq --batch key import < "$TMP/backup"
 
   for F in "$REL"/**/*; do
     NAME="$HOME${F#"$REL"}"
@@ -54,12 +58,11 @@ pull)
       mkdir -v -p -- "$NAME" >&2
     else
       mkdir -v -p -- "${NAME%/*}" >&2
-      mv -- "$F" "$NAME"
+      install -m 600 -- "$F" "$NAME"
       printf -- '%s\n' "$NAME" >&2
     fi
   done
 
-  readarray -t -d '' -- LINES < "$REMOTES"
   for LINE in "${LINES[@]}"; do
     NAME="$DEV/${LINE%%#*}"
     URL="${LINE#*#}"
