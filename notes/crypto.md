@@ -111,25 +111,30 @@ ARGV=(
 
 ### OpenSSH Transitional (ML-DSA-44 + Ed25519)
 
-#### 1. Create CA ( instead of using a derived key )
+#### 1. Create "Intermediate" CA ( Cannot derive from X.509 currently )
 
 ```bash
-ssh-keygen -t mldsa44-ed25519 -f './ssh-ca.crt' --
-# {./ssh-ca.crt,./ssh-ca.crt.pub}
+ssh-keygen -t mldsa44-ed25519 -f './ssh-intermediate.key' --
+# {./ssh-intermediate.key,./ssh-intermediate.key.pub}
 ```
 
 ```tree
 /etc/sshd/foo/
-└── ssh-ca.crt.pub
+└── ssh-intermediate.key.pub
 ```
 
 ```sshconfig
-TrustedUserCAKeys /etc/sshd/foo/ssh-ca.crt.pub
+TrustedUserCAKeys /etc/sshd/foo/ssh-intermediate.key.pub
 ```
 
 #### 2. Delegated Signing
 
 ```bash
-ssh-keygen -s './ssh-ca.crt' -I '' -n '<target-user>' -V +15m -- './arbitrary.pub'
-# ./arbitrary-cert.pub
+ssh-keygen -s './ssh-intermediate.key' -I '' -n '<target-user>' -V +15m -- './arbitrary.pub'
+# {./arbitrary.pub,./arbitrary-cert.pub}
+```
+
+```bash
+ssh -i './arbitrary' -l '<target-user>' '<host>'
+# auto infers -o CertificateFile=./arbitrary-cert.pub
 ```
