@@ -88,6 +88,8 @@ push)
   HOST="$1"
   OS=nix
   FILES=(
+    ~/.local/opt/deepslop/.env
+    ~/dev.localized/lab/.facts/!(terraform)/**/!(.gitignore)
   )
   exit 2
   ;;
