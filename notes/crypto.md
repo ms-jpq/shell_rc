@@ -54,10 +54,13 @@ ARGV=(
   openssl req
   -new -x509
   -newkey 'ML-DSA-65'
+
   -addext 'basicConstraints=critical,CA:TRUE'
   -addext 'keyUsage=critical,keyCertSign,cRLSign'
+
   -subj '/CN=<arbitrary text>'
   -days 69420
+
   -keyout '<root.key>'
   -out '<root.crt>'
 )
@@ -72,9 +75,9 @@ ARGV=(
 ## Subkeys
 
 ```bash
-sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-encrypt universal
-sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-sign
-sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-authenticate
+sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-encrypt universal
+sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-sign
+sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-authenticate
 ```
 
 ```bash
@@ -82,16 +85,20 @@ sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-au
 ARGV=(
   openssl req
   -new
+
   -newkey 'ec'
-  -addext 'basicConstraints=critical,CA:TRUE,pathlen:0'
+  -pkeyopt 'ec_paramgen_curve:secp384r1'
+
+  -addext 'basicConstraints=critical,CA:TRUE'
   -addext 'keyUsage=critical,keyCertSign,cRLSign'
+
   -subj '/CN=<arbitrary text>'
   -days 69420
-  -pkeyopt 'ec_paramgen_curve:secp384r1'
+
   -CA '<root.crt>'
   -CAkey '<root.key>'
-  -keyout '<intermediate.key>'
   -out '<intermediate.crt>'
+  -keyout '<intermediate.key>'
 )
 
 "${ARGV[@]}"
