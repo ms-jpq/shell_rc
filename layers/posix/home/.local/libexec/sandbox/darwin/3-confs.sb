@@ -11,6 +11,7 @@
     (home ".bashrc")
     (home ".netrc")
     (home ".zshenv")
+    (xdg-config "sequoia/sq/config.toml")
   )
   (subpath
     (home ".gitconfig")
