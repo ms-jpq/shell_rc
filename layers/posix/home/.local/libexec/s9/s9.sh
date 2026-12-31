@@ -60,12 +60,19 @@ backup)
     ~/.config/aerc/accounts.conf
     ~/.config/aws/*
     ~/.config/isyncrc
+    ~/.config/rclone/rclone.conf
     ~/.gnupg/sshcontrol
+    ~/.local/share/ssh/*.conf
+    ~/.netrc
     ~/.ssh/**/!(known_hosts|agent|.gitignore)
+    ~/dev.localized/lab/.facts/**/!(.gitignore)
   )
   ;;
 push)
-  FILES=()
+  HOST="$1"
+  OS=nix
+  FILES=(
+  )
   exit 2
   ;;
 *)
