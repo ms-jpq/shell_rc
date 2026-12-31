@@ -175,8 +175,9 @@ sort    = "-taggerdate"
 # fsckObjects = true
 
 [user]
-email = "git@bigly.dog"
-name  = "dogisgreat"
+email      = "git@bigly.dog"
+name       = "dogisgreat"
+signingKey = "3FAD4599DBCDD92C9F0BF460D9A9F9FE8C8EFCD04F956C01A5D6CF9F2F7C5EA1"
 
 [worktree]
 guessRemote = false
