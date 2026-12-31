@@ -50,9 +50,54 @@ sq key generate --own-key --profile 'rfc9580' --signing-algorithm 'mldsa65-ed255
 
 ```bash
 # [C] X.509 Root
-openssl req -new -x509 -newkey 'ML-DSA-65' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' -subj '/CN=<arbitrary>' -days '<69420>' -keyout '<root.key>' -out '<root.crt>'
+ARGV=(
+  openssl req
+  -new -x509
+  -newkey 'ML-DSA-65'
+  -addext 'basicConstraints=critical,CA:TRUE'
+  -addext 'keyUsage=critical,keyCertSign,cRLSign'
+  -subj '/CN=<arbitrary text>'
+  -days 69420
+  -keyout '<root.key>'
+  -out '<root.crt>'
+)
+
+"${ARGV[@]}"
 ```
 
 - `critical`: verifier must process ext, or fail
 
 - `cRLSign`: can sign certification revocation list
+
+## Subkeys
+
+```bash
+sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-encrypt universal
+sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-sign
+sq key subkey add --cipher-suite mldsa65-ed25519 --cert '<fingerprint>' --can-authenticate
+```
+
+```bash
+# [C] X.509 Intermediate / OpenSSH CA
+ARGV=(
+  openssl req
+  -new
+  -newkey 'ec'
+  -addext 'basicConstraints=critical,CA:TRUE,pathlen:0'
+  -addext 'keyUsage=critical,keyCertSign,cRLSign'
+  -subj '/CN=<arbitrary text>'
+  -days 69420
+  -pkeyopt 'ec_paramgen_curve:secp384r1'
+  -CA '<root.crt>'
+  -CAkey '<root.key>'
+  -keyout '<intermediate.key>'
+  -out '<intermediate.crt>'
+)
+
+"${ARGV[@]}"
+```
+
+```bash
+# [PUB] OpenSSH
+openssl x509 -pubkey -noout < '<intermediate.crt>' | ssh-keygen -i -m PKCS8 -f /dev/stdin > '<intermediate.pub>'
+```
