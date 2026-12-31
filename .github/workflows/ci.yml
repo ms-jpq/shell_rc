@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - run: |-
-          curl --disable --fail --location --no-progress-meter --retry 3 -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc' | sudo -- gpg --batch --dearmor --yes --output /etc/apt/trusted.gpg.d/ms-jpq.gpg
+          sudo -- curl --disable --fail --location --no-progress-meter --retry 3 --remove-on-error --output /etc/apt/trusted.gpg.d/ms-jpq.asc -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc'
           sudo -- tee -- /etc/apt/sources.list.d/ms-jpq.list <<-'EOF'
           deb https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/ /
           EOF

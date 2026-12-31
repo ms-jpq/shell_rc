@@ -16,8 +16,8 @@ linux*)
     hash -- nix tar
     ;;
   ubuntu | debian)
-    if ! hash -- tar gmake curl jq gpg || ! [[ -d /usr/share/doc/python3-venv ]] || ! [[ -f /etc/ssl/certs/ca-certificates.crt ]]; then
-      PKG=(ca-certificates tar make curl jq gnupg python3-venv)
+    if ! hash -- tar gmake curl jq || ! [[ -d /usr/share/doc/python3-venv ]] || ! [[ -f /etc/ssl/certs/ca-certificates.crt ]]; then
+      PKG=(ca-certificates tar make curl jq python3-venv)
       sudo -- apt-get update
       sudo -- env -- DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends --yes -- "${PKG[@]}"
     fi

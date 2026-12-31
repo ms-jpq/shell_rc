@@ -6,20 +6,20 @@ export NIX_SUDO := 1
 	deb http://archive.canonical.com/ubuntu $(VERSION_CODENAME) partner
 	EOF
 
-/etc/apt/trusted.gpg.d/ms-jpq.gpg:
-	$(CURL) --retry 3 -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc' | sudo -- gpg --batch --dearmor --yes --output '$@'
+/etc/apt/trusted.gpg.d/ms-jpq.asc:
+	sudo -- $(CURL) --retry 3 --output '$@' -- 'https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/pubkey.asc'
 
 pkg: /etc/apt/sources.list.d/ms-jpq.list
-/etc/apt/sources.list.d/ms-jpq.list: | /etc/apt/trusted.gpg.d/ms-jpq.gpg
+/etc/apt/sources.list.d/ms-jpq.list: | /etc/apt/trusted.gpg.d/ms-jpq.asc
 	sudo -- tee -- '$@' <<-'EOF'
 	deb https://raw.githubusercontent.com/ms-jpq/deb/refs/heads/deb/ /
 	EOF
 
-/etc/apt/trusted.gpg.d/gcp.gpg:
-	$(CURL) -- 'https://packages.cloud.google.com/apt/doc/apt-key.gpg' | sudo -- gpg --batch --dearmor --yes --output '$@'
+/etc/apt/trusted.gpg.d/gcp.asc:
+	sudo -- $(CURL) --output '$@' -- 'https://packages.cloud.google.com/apt/doc/apt-key.gpg'
 
 pkg: /etc/apt/sources.list.d/gcp.list
-/etc/apt/sources.list.d/gcp.list: /etc/apt/trusted.gpg.d/gcp.gpg
+/etc/apt/sources.list.d/gcp.list: /etc/apt/trusted.gpg.d/gcp.asc
 	sudo -- tee -- '$@' <<-'EOF'
 	deb https://packages.cloud.google.com/apt cloud-sdk main
 	deb https://packages.cloud.google.com/apt google-cloud-ops-agent-$(VERSION_CODENAME)-all main

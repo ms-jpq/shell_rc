@@ -1,8 +1,8 @@
-/etc/apt/trusted.gpg.d/docker.gpg:
-	$(CURL) -- 'https://download.docker.com/linux/ubuntu/gpg' | sudo -- gpg --batch --dearmor --yes --output '$@'
+/etc/apt/trusted.gpg.d/docker.asc:
+	sudo -- $(CURL) --output '$@' -- 'https://download.docker.com/linux/ubuntu/gpg'
 
 pkg: /etc/apt/sources.list.d/docker.list
-/etc/apt/sources.list.d/docker.list: /etc/apt/trusted.gpg.d/docker.gpg
+/etc/apt/sources.list.d/docker.list: /etc/apt/trusted.gpg.d/docker.asc
 	sudo -- tee -- '$@' <<-'EOF'
 	deb https://download.docker.com/linux/ubuntu $(VERSION_CODENAME) stable
 	EOF
@@ -23,11 +23,11 @@ CUDA := http://developer.download.nvidia.com/compute/cuda/repos/ubuntu$(subst .,
 	deb $(CUDA) /
 	EOF
 
-/etc/apt/trusted.gpg.d/nvidia-container-toolkit.gpg:
-	$(CURL) -- 'https://nvidia.github.io/libnvidia-container/gpgkey' | sudo -- gpg --batch --dearmor --yes --output '$@'
+/etc/apt/trusted.gpg.d/nvidia-container-toolkit.asc:
+	sudo -- $(CURL) --output '$@' -- 'https://nvidia.github.io/libnvidia-container/gpgkey'
 
 pkg: /etc/apt/sources.list.d/nvidia-container-toolkit.list
-/etc/apt/sources.list.d/nvidia-container-toolkit.list: /etc/apt/trusted.gpg.d/nvidia-container-toolkit.gpg
+/etc/apt/sources.list.d/nvidia-container-toolkit.list: /etc/apt/trusted.gpg.d/nvidia-container-toolkit.asc
 	sudo -- tee -- '$@' <<-'EOF'
 	deb https://nvidia.github.io/libnvidia-container/stable/deb/$$(ARCH) /
 	EOF
