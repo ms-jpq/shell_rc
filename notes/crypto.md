@@ -22,9 +22,9 @@ OpenPGP
 OS Keyring
 └── Biometrics
     ├── Passphrase
-    │   └── [C] OpenPGP Certification
+    │   └── [C] OpenPGP
     └── Passphrase
-        └── [E] OpenPGP Encryption
+        └── [E] OpenPGP
             └── [C] X.509 root
 
 ssh-agent
@@ -36,3 +36,23 @@ gpg-agent
 ├── [S] gpg --sign
 └── [A] 🤷‍♀️
 ```
+
+---
+
+## Primary Keys
+
+```bash
+# [C] OpenPGP
+sq key generate --own-key --profile 'rfc9580' --signing-algorithm 'mldsa65-ed25519' --cannot-sign --cannot-encrypt --cannot-authenticate --name '<name>'
+```
+
+- `rfc9580`: OpenPGP v6 key format
+
+```bash
+# [C] X.509 Root
+openssl req -new -x509 -newkey 'ML-DSA-65' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' -subj '/CN=<arbitrary>' -days '<69420>' -keyout '<root.key>' -out '<root.crt>'
+```
+
+- `critical`: verifier must process ext, or fail
+
+- `cRLSign`: can sign certification revocation list
