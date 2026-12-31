@@ -3,23 +3,23 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-REMOTE="$2"
-SRC="$3"
-SINK="$4"
+SRC="$2"
+DST="$3"
+HOST="$4"
+CONN=("${@:5}")
+
+tee -- >&2 <<- EOF
+	${SRC@Q} >>> $HOST:${DST@Q}
+EOF
 
 TAR=tar
-CONN=("${@:5}")
-RSH=()
-
-printf -- '%s >>> %s:%s\n' "${SRC@Q}" "$REMOTE" "${SINK@Q}"
-if [[ $REMOTE != localhost ]]; then
-  RSH+=("${CONN[@]}" "$REMOTE")
-fi
-
 case "$1" in
+s3)
+  exec -- s5cmd sync "${CONN[@]}" -- "$SRC" "$HOST$DST"
+  ;;
 darwin)
-  if [[ $REMOTE != localhost ]]; then
-    SINK="$REMOTE:$SINK"
+  if [[ $HOST != localhost ]]; then
+    DST="$HOST:$DST"
   fi
   RSYNC=(
     rsync
@@ -30,20 +30,20 @@ darwin)
     --times
     --rsh "${CONN[*]@Q}"
   )
-  exec -- "${RSYNC[@]}" -- "$SRC" "$SINK"
+  exec -- "${RSYNC[@]}" -- "$SRC" "$DST"
   ;;
 ubuntu | nixos)
-  if [[ $REMOTE != localhost ]]; then
-    SINK="${SINK@Q}"
+  if [[ $HOST != localhost ]]; then
+    DST="${DST@Q}"
   fi
   ;;
 nt)
-  if [[ $REMOTE == localhost ]]; then
+  if [[ $HOST == localhost ]]; then
     PATH="/usr/bin:$PATH"
-    SINK="$(cygpath --absolute --mixed --windows "$SINK")"
+    DST="$(cygpath --absolute --mixed --windows "$DST")"
   else
     TAR='"%PROGRAMFILES%\Git\usr\bin\tar"'
-    SINK="\"$SINK\""
+    DST="\"$DST\""
   fi
   ;;
 *)
@@ -59,7 +59,11 @@ UNTAR=(
   --no-same-owner
   --keep-directory-symlink
   --directory
-  "$SINK"
+  "$DST"
 )
 
+RSH=()
+if [[ $HOST != localhost ]]; then
+  RSH+=("${CONN[@]}" "$HOST")
+fi
 tar --create --directory "$SRC" -- . | "${RSH[@]}" "${UNTAR[@]}"

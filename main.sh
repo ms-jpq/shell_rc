@@ -25,11 +25,11 @@ if [[ -z ${UNDER:-} ]]; then
   exit
 fi
 
-DST_AND_PORT="$1"
+HOST_AND_PORT="$1"
 shift -- 1
 
-DST="${DST_AND_PORT%:*}"
-if [[ $DST_AND_PORT =~ :(.+)$ ]]; then
+HOST="${HOST_AND_PORT%:*}"
+if [[ $HOST_AND_PORT =~ :(.+)$ ]]; then
   PORT="${BASH_REMATCH[1]}"
 else
   PORT=22
@@ -46,7 +46,7 @@ CONN=(
   --
 )
 
-if [[ $DST == 'localhost' ]]; then
+if [[ $HOST == 'localhost' ]]; then
   LOCAL=1
 else
   LOCAL=0
@@ -65,7 +65,7 @@ shell() {
       sh='"%PROGRAMFILES%\Git\usr\bin\"'"$sh"
     fi
     # shellcheck disable=SC2029
-    "${CONN[@]}" "$DST" "$sh"
+    "${CONN[@]}" "$HOST" "$sh"
   fi
 }
 
@@ -137,13 +137,8 @@ for FS in "${!FFS[@]}"; do
     continue
   fi
 
-  "${EX[@]}" ./libexec/rsync.sh "$OS" "$DST" "$SRC" "$ROOT/" "${CONN[@]}"
+  "${EX[@]}" ./layers/posix/home/.local/libexec/s9/rsync.sh "$OS" "$SRC" "$ROOT/" "$HOST" "${CONN[@]}"
 done
 
 shell "${BSH[@]}" <<< "$(< ./libexec/essentials.sh)"
-INITD="$ENV_HOME/.local/opt/initd"
-if [[ $OS == nixos ]]; then
-  shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" "$@"
-else
-  shell "${BSH[@]}" "$INITD/make.sh" USERPROFILE="$ENV_HOME" "$@"
-fi
+shell "${BSH[@]}" "$ENV_HOME/.local/opt/initd/make.sh" USERPROFILE="$ENV_HOME" "$@"

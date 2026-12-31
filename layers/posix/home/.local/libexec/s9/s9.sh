@@ -6,6 +6,7 @@ shopt -u failglob
 
 SELF="$(realpath -- "$0")"
 PREP="${SELF%/*}/s3-prep.sh"
+SYNC=("${SELF%/*}/rsync.sh" s3)
 BUCKET='s3://kfc-home'
 
 export -- AWS_REGION='ca-west-1'
@@ -51,19 +52,19 @@ FILES=(
 if [[ $1 == push ]]; then
   "$PREP" push "$TMP" "${FILES[@]}"
 
-  SYNC=(s5cmd sync --delete)
+  OPTS=(--delete)
   BW='bitwarden.json.gpg'
   if command -v -- bw > /dev/null; then
     bw export --format json --raw | "${ENCRYPT[@]}" --output "$TMP/$BW"
   else
-    SYNC+=(--exclude "$BW")
+    OPTS+=(--exclude "$BW")
   fi
 
   KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
   readarray -t CERTS <<< "$KEYS"
   sq --batch key export "${CERTS[@]}" | "${ENCRYPT[@]}" --output "$BACKUP"
 
-  "${SYNC[@]}" -- "$TMP/" "$BUCKET/"
+  "${SYNC[@]}" "$TMP/" / "$BUCKET" "${OPTS[@]}"
 else
   s5cmd cp -- "$BUCKET/*" "$TMP/"
   "$PREP" pull "$TMP"

@@ -4,8 +4,29 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 case "$OSTYPE" in
-linux* | darwin*)
-  MAKE='make'
+linux*)
+  # shellcheck source=/dev/null
+  source -- /etc/os-release
+
+  case "${ID:-}" in
+  nix | nixos)
+    MAKE=(
+      nix
+      --extra-experimental-features 'nix-command flakes'
+      shell
+      --impure
+      --file ./libexec/channels.nix
+      stable.gnumake stable.perl stable.git stable.curl
+      --command make
+    )
+    ;;
+  *)
+    MAKE=(make)
+    ;;
+  esac
+  ;;
+darwin*)
+  MAKE=(make)
   ;;
 msys | cygwin)
   shopt -u failglob
@@ -19,7 +40,7 @@ msys | cygwin)
   IFS=':'
   PATH="${PY[*]}"
   unset -- IFS
-  MAKE='make.exe'
+  MAKE=(make.exe)
   export -- MSYSTEM='MSYS' MSYS='winsymlinks:nativestrict'
   ;;
 *)
@@ -28,4 +49,4 @@ msys | cygwin)
 esac
 
 cd -- "$(dirname -- "$0")"
-exec -- "$MAKE" "$@"
+exec -- "${MAKE[@]}" "$@"
