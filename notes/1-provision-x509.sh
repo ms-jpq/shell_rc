@@ -40,8 +40,8 @@ done
 umask 077
 ulimit -c 0
 
-ENCRYPT=(sq --batch encrypt --for-self --signer-self)
-DECRYPT=(sq --batch decrypt)
+ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
+DECRYPT=(sq --batch --quiet decrypt)
 "${ENCRYPT[@]}" <<< dog | "${DECRYPT[@]}" | grep -Fxq dog
 
 mkdir -p -- "$OUT"
