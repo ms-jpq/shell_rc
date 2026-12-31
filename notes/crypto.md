@@ -22,7 +22,7 @@ OpenPGP
 
 ```tree
 OS Keyring
-└── Biometrics
+└── Trust-Me-Bro
     ├── Passphrase
     │   └── [C] OpenPGP
     └── Passphrase
