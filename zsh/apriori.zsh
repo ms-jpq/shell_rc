@@ -4,5 +4,6 @@
 fpath=(
   "$ZDOTDIR/fn"
   "$HOME/.local/nix/share/zsh/site-functions"
+  "/opt/homebrew/share/zsh/site-functions"
   "${fpath[@]}"
 )

@@ -1,2 +1,14 @@
 [ui]
 hints = true
+
+[key.generate]
+profile = "rfc9580"
+
+[encrypt]
+for-self = ["EAB39EC755D15344AA7EBD94E79437959828AAE7C165EC94F98FCD09BB621AE3"]
+profile  = "rfc9580"
+
+[sign]
+signer-self = [
+  "EAB39EC755D15344AA7EBD94E79437959828AAE7C165EC94F98FCD09BB621AE3",
+]

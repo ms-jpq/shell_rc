@@ -42,11 +42,13 @@ gpg-agent
 ## Primary Keys
 
 ```bash
-# [C] OpenPGP: ML-DSA-65 + Ed25519
-sq key generate --own-key --profile 'rfc9580' --signing-algorithm 'mldsa65-ed25519' --cannot-sign --cannot-encrypt --cannot-authenticate --name '<name>'
+# [C] [A] OpenPGP: ML-DSA-65 + Ed25519
+sq key generate --own-key --profile 'rfc9580' --cipher-suite 'mldsa65-ed25519' --expiration never --cannot-encrypt --cannot-sign --name '<name>'
 ```
 
 - `rfc9580`: OpenPGP v6 key format
+
+- `nistp521`: `[E]` and `[S]` work with gpg-agent.
 
 ```bash
 # [C] X.509 Root: ML-DSA-65
@@ -72,16 +74,7 @@ ARGV=(
 
 - `cRLSign`: can sign certification revocation list
 
-## Sub Keys
-
-```bash
-# [E] ML-KEM-768 + X25519
-sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-encrypt universal
-
-# [S] [A] ML-DSA-65 + Ed25519
-sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-sign
-sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-authenticate
-```
+## Sub Keys Transitional
 
 ### X.509 Intermediate (ML-DSA-65)
 

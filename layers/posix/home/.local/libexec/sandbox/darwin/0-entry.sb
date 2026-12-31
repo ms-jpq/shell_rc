@@ -21,7 +21,8 @@
 
 (allow file-read* file-map-executable
   (subpath "/Applications")
-  (subpath "/Library/Developer/CommandLineTools"))
+  (subpath "/Library/Developer/CommandLineTools")
+  (subpath "/opt/homebrew"))
 
 ;; ---- ---- ---- ----
 
