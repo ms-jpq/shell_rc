@@ -66,10 +66,10 @@ textconv = "dpkg --info --"
 textconv = "exiftool --"
 
 [diff.gpg]
-textconv = "gpg --list-packets --"
+textconv = "sq --batch packet dump --"
 
 [diff.gpgkey]
-textconv = "gpg --show-keys --"
+textconv = "sq inspect --"
 
 [diff.pdf]
 cachetextconv = true
