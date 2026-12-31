@@ -109,7 +109,18 @@ ARGV=(
 "${ARGV[@]}"
 ```
 
-### Transitional OpenSSH CA (ML-DSA-44 + Ed25519)
+### OpenSSH Transitional (ML-DSA-44 + Ed25519)
 
 ```bash
+ssh-keygen -t mldsa44-ed25519 -f ./ssh-ca
+# {./ssh-ca,./ssh-ca.pub}
+```
+
+```tree
+/etc/sshd/foo/
+└── ssh-ca.pub
+```
+
+```sshconfig
+TrustedUserCAKeys /etc/sshd/foo/ssh-ca.pub
 ```
