@@ -4,16 +4,18 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob
 
-ACTION="${1:-ls}"
-SELF="$(realpath -- "$0")"
+ACTION="$1"
+shift -- 1
 
-CRYPT="${SELF%/*}/crypt.sh"
-SYNC=("${SELF%/*}/rsync.sh" s3)
+SELF="$(realpath -- "$0")"
+SELF=${SELF%/*}
+CRYPT="$SELF/crypt.sh"
 
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
 BUCKET='s3://kfc-home'
 
 umask 077
+
 case "$ACTION" in
 ls)
   exec -- s5cmd ls --humanize -- "$BUCKET/*"
@@ -26,25 +28,45 @@ rmfr)
   exit 130
   ;;
 restore)
-  TMP="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
-  s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
-  printf -- '%s\n' "$TMP"
+  DST="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
+  s5cmd cp -- "$BUCKET/*" "$DST/" >&2
+  printf -- '%s\n' "$DST"
   exit
   ;;
 setup)
-  exit 2
+  exec -- "$SELF/setup.sh" "$@"
   ;;
+*)
+  ;;
+esac
+
+SECRETS="$HOME/.local/secrets"
+ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
+TMP="$(mktemp -d)"
+trap 'rm -fr -- "$TMP" || exit 1' EXIT
+
+OPTS=()
+case "$ACTION" in
 backup)
+  OS=s3
+  HOST="$BUCKET"
+  DST=/
+  OPTS=(--delete)
+
+  bw export --format json --raw | "${ENCRYPT[@]}" --output "$SECRETS/bitwarden.json.asc"
+
   FILES=(
+    "$SECRETS"/**/!(.gitignore)
     ~/.config/aerc/accounts.conf
-    ~/.config/git/config
+    ~/.config/aws/*
+    ~/.config/isyncrc
     ~/.gnupg/sshcontrol
-    ~/.local/secrets
-    ~/.ssh/!(known_hosts|agent)
+    ~/.ssh/**/!(known_hosts|agent|.gitignore)
   )
   ;;
 push)
   FILES=()
+  exit 2
   ;;
 *)
   set -x
@@ -52,36 +74,5 @@ push)
   ;;
 esac
 
-TMP="$(mktemp -d)"
-trap 'rm -fr -- "$TMP" || exit 1' EXIT
-
-BACKUP="$TMP/backup.asc"
-DEV="$HOME/dev.localized"
-ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
-
-read -r -d '' -- KEY_CERTS <<- 'AWK' || true
-	/^ - [[:xdigit:]]+$/ { print "--cert=" $2 }
-AWK
-
-find "${FILES[@]}" -type f ! -name .gitignore -print0 | "$CRYPT" encrypt "$HOME" "$TMP"
-
-for REPO in "$DEV"/*/.git/; do
-  REPO="${REPO%/.git/}"
-  if REMOTE="$(git -C "$REPO" remote | xargs -r -L 1 -- git -C "$REPO" remote get-url)"; then
-    printf -- '%s\0' "${REPO##*/}#$REMOTE"
-  fi
-done | "${ENCRYPT[@]}" --output "$TMP/git-remotes.txt.asc"
-
-OPTS=(--delete)
-BW='bitwarden.json.asc'
-if command -v -- bw > /dev/null; then
-  bw export --format json --raw | "${ENCRYPT[@]}" --output "$TMP/$BW"
-else
-  OPTS+=(--exclude "$BW")
-fi
-
-KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
-readarray -t CERTS <<< "$KEYS"
-sq --batch key export "${CERTS[@]}" | "${ENCRYPT[@]}" --output "$BACKUP"
-
-"${SYNC[@]}" "$TMP/" / "$BUCKET" "${OPTS[@]}"
+printf -- '%s\0' "${FILES[@]}" | "$CRYPT" encrypt "$HOME" "$TMP"
+"$SELF/rsync.sh" "$OS" "$TMP/" "$DST" "$HOST" "${OPTS[@]}"
