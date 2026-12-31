@@ -5,6 +5,7 @@
     curl
     b3sum
     bash
+    bash-completion
     coreutils
     dash
     diffutils
