@@ -61,7 +61,7 @@ tee -- "$ASKPASS" > /dev/null << 'BASH'
 #!/usr/bin/env bash
 exec -- sq --batch decrypt < "$PASSFILE"
 BASH
-chmod 700 -- "$ASKPASS"
+chmod -- 700 "$ASKPASS"
 
 openssl rand -base64 32 | "${ENCRYPT[@]}" --output "$KEY.passwd.asc"
 PASSFILE="$KEY.passwd.asc" SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="$ASKPASS" ssh-keygen -q -t "$ALGO" -f "$KEY" --
