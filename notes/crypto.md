@@ -42,14 +42,14 @@ gpg-agent
 ## Primary Keys
 
 ```bash
-# [C] OpenPGP
+# [C] OpenPGP: ML-DSA-65 + Ed25519
 sq key generate --own-key --profile 'rfc9580' --signing-algorithm 'mldsa65-ed25519' --cannot-sign --cannot-encrypt --cannot-authenticate --name '<name>'
 ```
 
 - `rfc9580`: OpenPGP v6 key format
 
 ```bash
-# [C] X.509 Root
+# [C] X.509 Root: ML-DSA-65
 ARGV=(
   openssl req
   -new -x509
