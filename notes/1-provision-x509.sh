@@ -46,6 +46,10 @@ DECRYPT=(sq --batch decrypt)
 
 mkdir -p -- "$OUT"
 cd -- "$OUT"
+WORK="$(mktemp -d -- "$PWD/.x509.XXXXXXXXXX")"
+trap 'rm -fr -- "$WORK" || exit 1' EXIT
+cd -- "$WORK"
+
 CA=(
   openssl req
   -new
@@ -66,3 +70,5 @@ ISSUE=("${CA[@]}" -noenc -CA ./root.crt -CAkey /dev/stdin -subj "/CN=$INTERMEDIA
   CERT_PUB="$(openssl x509 -in ./intermediate.crt -pubkey -noout)"
   [[ $KEY_PUB == "$CERT_PUB" ]]
 }
+
+mv -fr -- ./root.crt ./root.key.asc ./intermediate.crt ./intermediate.key.asc ../
