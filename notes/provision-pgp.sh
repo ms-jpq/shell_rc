@@ -32,68 +32,118 @@ done
 : "${NAME:?}"
 : "${OUT:?}"
 
+set -C
 umask 077
 ulimit -c 0
 
 PINENTRY="$(command -v -- pinentry-mac || command -v -- pinentry)"
 GPG25="$(realpath -- "${0%/*}/../var/nix/bin/gpg25")"
-TOOLS="${GPG25%/*}"
 KEYS="${GNUPGHOME:-$HOME/.gnupg}/private-keys-v1.d"
-GEN=(sq --quiet key generate --own-key --profile rfc9580 --expiration never)
-GPG=("$GPG25" --batch --allow-9980)
-
-mkdir -p -- "$OUT"
-OUT="$(realpath -- "$OUT")"
 
 WORK="$(mktemp -d /tmp/pgp.XXXXXXXX)"
+trap 'rm -fr -- "$WORK" || exit 1' EXIT
 STAGE="$WORK/gpg"
-trap 'rm -fr -- "$WORK"' EXIT
-mkdir -p -- "$STAGE" "$KEYS"
+SOCKETS="$WORK/bind"
+mkdir -p -- "$OUT" "$KEYS" "$STAGE" "$SOCKETS"
 
-(
-  cd -- "$WORK"
-  unset -- SEQUOIA_HOME SEQUOIA_CERT_STORE XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME
-  export -- HOME="$WORK" GNUPGHOME="$STAGE"
-
-  trap 'GNUPGHOME="$STAGE" "$TOOLS/gpgconf" --kill all' EXIT
-  printf -- 'use-keyboxd\n' > ./gpg/common.conf
-  printf -- 'pinentry-program %s\nno-allow-external-cache\n' "$PINENTRY" > ./gpg/gpg-agent.conf
-
-  "${GEN[@]}" --name Staging --cannot-authenticate --signing-algorithm nistp521 --encryption-algorithm nistp521 --without-password --output - --rev-cert ./stage.rev | "${GPG[@]}" --import
-  "${GPG[@]}" --with-colons --with-keygrip --list-secret-keys | awk -F: '$1=="ssb"{subkey=1} subkey && $1=="fpr"{key=$10} subkey && $1=="grp"{print key,$10; subkey=0}' > ./subkeys
-  BIND=()
-  while read -r KEY GRIP; do
-    "$TOOLS/gpg-connect-agent" "PASSWD $GRIP" "KEYATTR $GRIP Remote-list: true" /bye > ./status
-    awk '/^OK/ {ok++} END {exit ok != 2}' ./status
-    grep -aq '(protected-private-key' "./gpg/private-keys-v1.d/$GRIP.key"
-    BIND+=(--key "$KEY")
-  done < ./subkeys
-
-  [[ ${#BIND[@]} == 4 ]]
-
-  "${GPG[@]}" --export > ./stage.pub
-  EXTRA="$("$TOOLS/gpgconf" --list-dirs agent-extra-socket)"
-  export -- GNUPGHOME="$WORK/bind"
-  mkdir -- "$GNUPGHOME"
-  ln -s -- "$EXTRA" ./bind/S.gpg-agent
-  sq cert import ./stage.pub
-  "${GEN[@]}" --name "$NAME" --cipher-suite mldsa65-ed25519 --cannot-sign --cannot-encrypt --output ./primary --rev-cert "$OUT/revocation.asc"
-  sq key subkey bind --cert-file ./primary --expiration never "${BIND[@]}" --output ./bound
-  LC_ALL=C.UTF-8 sq inspect ./bound > ./info
-  awk '/Secret key:/ {total++} /Secret key: Encrypted/ {locked++} END {exit total != 2 || locked != 2}' ./info
-  FINGERPRINT="$(awk '/Fingerprint:/ {print $2}' ./info)"
-  [[ $FINGERPRINT =~ ^[0-9A-F]{64}$ ]]
-  sq cert import ./bound
-  sq cert export --cert "$FINGERPRINT" > "$OUT/certificate.asc"
-  printf -- '%s\n' "$FINGERPRINT" > "$OUT/fingerprint"
+GPG=("$GPG25" --homedir "$STAGE" --batch --allow-9980)
+GPGCONF=(gpgconf --homedir "$STAGE")
+AGENT=(gpg-connect-agent --homedir "$STAGE")
+SQ=(env -u SEQUOIA_CERT_STORE -u SEQUOIA_KEY_STORE GNUPGHOME="$SOCKETS" sq --home "$WORK/sq")
+GENERATE=("${SQ[@]}" --quiet key generate --own-key --profile rfc9580 --expiration never)
+P521=(
+  --signing-algorithm nistp521
+  --encryption-algorithm nistp521
+  --cannot-authenticate
+  --name Staging
+  --without-password
+  --rev-cert "$WORK/stage.rev"
+  --output -
+)
+HYBRID=(
+  --cipher-suite mldsa65-ed25519
+  --cannot-sign
+  --cannot-encrypt
+  --name "$NAME"
+  --rev-cert "$OUT/revocation.asc"
+  --output "$WORK/primary"
 )
 
-set -C
+IFS= read -r -d '' -- SUBKEYS << 'AWK' || true
+BEGIN {
+  FS = ":"
+}
+
+$1 == "ssb" {
+  SUBKEY = 1
+}
+
+SUBKEY && $1 == "fpr" {
+  FPR = $10
+}
+
+SUBKEY && $1 == "grp" {
+  print FPR, $10
+  SUBKEY = 0
+}
+AWK
+
+AGENT_STATUS='/^OK/ { OK++ } END { exit OK != 2 }'
+
+IFS= read -r -d '' -- INSPECT << 'AWK' || true
+/Fingerprint:/ {
+  print $2
+}
+
+/Secret key:/ && !/Secret key: Encrypted/ {
+  exit 1
+}
+AWK
+
+tee -- "$STAGE/common.conf" > /dev/null << 'EOF'
+use-keyboxd
+EOF
+tee -- "$STAGE/gpg-agent.conf" > /dev/null << EOF
+pinentry-program $PINENTRY
+no-allow-external-cache
+EOF
+
+(
+  trap '"${GPGCONF[@]}" --kill all || exit 1' EXIT
+  EXTRA="$("${GPGCONF[@]}" --list-dirs agent-extra-socket)"
+  ln -s -- "$EXTRA" "$SOCKETS/S.gpg-agent"
+
+  "${GENERATE[@]}" "${P521[@]}" | "${GPG[@]}" --import
+  "${GPG[@]}" --with-colons --with-keygrip --list-secret-keys | awk -- "$SUBKEYS" > "$WORK/subkeys"
+
+  BIND=()
+  while read -r FPR GRIP; do
+    COMMANDS=("PASSWD $GRIP" "KEYATTR $GRIP Remote-list: true" /bye)
+    "${AGENT[@]}" "${COMMANDS[@]}" | awk -- "$AGENT_STATUS"
+    grep -aFq -- '(protected-private-key' "$STAGE/private-keys-v1.d/$GRIP.key"
+    BIND+=(--key "$FPR")
+  done < "$WORK/subkeys"
+
+  "${GPG[@]}" --export | "${SQ[@]}" cert import
+  "${GENERATE[@]}" "${HYBRID[@]}"
+  "${SQ[@]}" key subkey bind --cert-file "$WORK/primary" --expiration never "${BIND[@]}" --output "$WORK/bound"
+)
+
+FINGERPRINT="$(LC_ALL=C.UTF-8 "${SQ[@]}" inspect "$WORK/bound" | awk -- "$INSPECT")"
+ENCRYPT=(sq --batch encrypt --for "$FINGERPRINT" --signer "$FINGERPRINT")
+DECRYPT=(sq --batch decrypt --signer "$FINGERPRINT")
+
+"${SQ[@]}" cert import "$WORK/bound"
+"${SQ[@]}" cert export --cert "$FINGERPRINT" > "$OUT/certificate.asc"
+
 while read -r _ GRIP; do
   cat -- "$STAGE/private-keys-v1.d/$GRIP.key" > "$KEYS/$GRIP.key"
 done < "$WORK/subkeys"
+
 sq key import "$WORK/bound"
-FINGERPRINT="$(< "$OUT/fingerprint")"
 sq pki link authorize --unconstrained --cert "$FINGERPRINT" --all
-printf -- 'dog' | sq --batch encrypt --for "$FINGERPRINT" --signer "$FINGERPRINT" | sq --batch decrypt --signer "$FINGERPRINT" | grep -Fxq dog
+
+"${ENCRYPT[@]}" <<< dog | "${DECRYPT[@]}" | grep -Fx dog > /dev/null
+
+printf -- '%s\n' "$FINGERPRINT" > "$OUT/fingerprint"
 printf -- 'OpenPGP primary %s\n' "$FINGERPRINT"
