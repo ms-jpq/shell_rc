@@ -21,6 +21,7 @@ ui = "auto"
 
 [commit]
 cleanup = "scissors"
+gpgSign = true
 verbose = true
 
 [core]
@@ -137,6 +138,7 @@ rebase = true
 autoSetupRemote    = true
 default            = "current"
 followTags         = true
+gpgSign            = "if-asked"
 recurseSubmodules  = "check"
 useForceIfIncludes = true
 
@@ -166,6 +168,7 @@ fetchJobs = 0
 recurse   = true
 
 [tag]
+gpgSign = true
 sort    = "-taggerdate"
 
 # [transfer]
