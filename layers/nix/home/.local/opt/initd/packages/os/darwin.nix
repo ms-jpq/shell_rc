@@ -9,5 +9,8 @@
       pstree
       qemu
       rsync
+      (linkFarm "gpg-g10code" {
+        "bin/gpg-g10code" = "${gnupg}/bin/gpg";
+      })
     ];
 }
