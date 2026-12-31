@@ -7,7 +7,7 @@ shopt -u failglob
 ACTION="${1:-ls}"
 SELF="$(realpath -- "$0")"
 
-PREP="${SELF%/*}/s3-prep.sh"
+CRYPT="${SELF%/*}/crypt.sh"
 SYNC=("${SELF%/*}/rsync.sh" s3)
 
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
@@ -15,7 +15,7 @@ BUCKET='s3://kfc-home'
 
 umask 077
 case "$ACTION" in
-s3 | ls)
+ls)
   exec -- s5cmd ls --humanize -- "$BUCKET/*"
   ;;
 rmfr)
@@ -25,22 +25,26 @@ rmfr)
   fi
   exit 130
   ;;
-backup)
-  TMP="$(mktemp -d)"
-  ;;
 restore)
-  if (($# != 1)); then
-    printf -- 'Usage: s9 restore\n' >&2
-    exit 2
-  fi
   TMP="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
   s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
   printf -- '%s\n' "$TMP"
   exit
   ;;
-push)
-  printf -- 'Push is not implemented yet.\n' >&2
+setup)
   exit 2
+  ;;
+backup)
+  FILES=(
+    ~/.config/aerc/accounts.conf
+    ~/.config/git/config
+    ~/.gnupg/sshcontrol
+    ~/.local/secrets
+    ~/.ssh/!(known_hosts|agent)
+  )
+  ;;
+push)
+  FILES=()
   ;;
 *)
   set -x
@@ -48,24 +52,25 @@ push)
   ;;
 esac
 
+TMP="$(mktemp -d)"
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
 
 BACKUP="$TMP/backup.asc"
+DEV="$HOME/dev.localized"
 ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 
 read -r -d '' -- KEY_CERTS <<- 'AWK' || true
 	/^ - [[:xdigit:]]+$/ { print "--cert=" $2 }
 AWK
 
-FILES=(
-  ~/.config/aerc/accounts.conf
-  ~/.config/git/config
-  ~/.gnupg/sshcontrol
-  ~/.local/secrets
-  ~/.ssh/!(known_hosts|agent)
-)
+find "${FILES[@]}" -type f ! -name .gitignore -print0 | "$CRYPT" encrypt "$HOME" "$TMP"
 
-"$PREP" "$TMP" "${FILES[@]}"
+for REPO in "$DEV"/*/.git/; do
+  REPO="${REPO%/.git/}"
+  if REMOTE="$(git -C "$REPO" remote | xargs -r -L 1 -- git -C "$REPO" remote get-url)"; then
+    printf -- '%s\0' "${REPO##*/}#$REMOTE"
+  fi
+done | "${ENCRYPT[@]}" --output "$TMP/git-remotes.txt.asc"
 
 OPTS=(--delete)
 BW='bitwarden.json.asc'
