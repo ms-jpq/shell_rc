@@ -45,24 +45,11 @@ CONN=(
   -p $((PORT))
   --
 )
-RSH="${CONN[*]@Q}"
-RSY=(
-  rsync
-  --recursive
-  --keep-dirlinks
-  --links
-  --executability
-  --times
-  --rsh "$RSH"
-  --
-)
 
 if [[ $DST == 'localhost' ]]; then
   LOCAL=1
-  RDST=""
 else
   LOCAL=0
-  RDST="$DST:"
 fi
 
 shell() {
@@ -99,10 +86,7 @@ darwin*)
 linux*)
   case "$ENV_ID" in
   nix | nixos)
-    INITD="$ENV_HOME/.local/opt/initd"
-    tar --create --directory var/tmp/nixos/home -- . | shell tar --extract --no-overwrite-dir --keep-directory-symlink --directory "$ENV_HOME"
-    shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" "$@"
-    exit
+    OS=nixos
     ;;
   ubuntu | debian)
     OS=ubuntu
@@ -115,13 +99,10 @@ linux*)
   ;;
 msys | cygwin)
   OS=nt
-  RSY=(./libexec/rsync.sh "$RSH")
-  if ((LOCAL)); then
-    RDST='localhost:'
-  fi
   ;;
 *)
-  exit 1
+  set -x
+  exit 2
   ;;
 esac
 
@@ -156,11 +137,13 @@ for FS in "${!FFS[@]}"; do
     continue
   fi
 
-  SINK="$RDST$ROOT/"
-  printf -- '%s >>> %s\n' "${SRC@Q}" "${SINK@Q}"
-  "${EX[@]}" "${RSY[@]}" "$SRC" "$SINK"
+  "${EX[@]}" ./libexec/rsync.sh "$OS" "$DST" "$SRC" "$ROOT/" "${CONN[@]}"
 done
 
 shell "${BSH[@]}" <<< "$(< ./libexec/essentials.sh)"
-ENVS=(USERPROFILE="$ENV_HOME")
-shell "${BSH[@]}" "$ENV_HOME/.local/opt/initd/make.sh" "${ENVS[@]}" "$@"
+INITD="$ENV_HOME/.local/opt/initd"
+if [[ $OS == nixos ]]; then
+  shell nix --extra-experimental-features 'nix-command flakes' shell --impure --file "$INITD/libexec/channels.nix" stable.gnumake stable.perl stable.git stable.curl --command make --directory "$INITD" "$@"
+else
+  shell "${BSH[@]}" "$INITD/make.sh" USERPROFILE="$ENV_HOME" "$@"
+fi

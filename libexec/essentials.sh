@@ -13,11 +13,11 @@ linux*)
 
   case "${ID:-}" in
   nix | nixos)
-    hash -- nix rsync
+    hash -- nix tar
     ;;
   ubuntu | debian)
-    if ! hash -- rsync gmake curl jq gpg || ! [[ -d /usr/share/doc/python3-venv ]] || ! [[ -f /etc/ssl/certs/ca-certificates.crt ]]; then
-      PKG=(ca-certificates rsync make curl jq gnupg python3-venv)
+    if ! hash -- tar gmake curl jq gpg || ! [[ -d /usr/share/doc/python3-venv ]] || ! [[ -f /etc/ssl/certs/ca-certificates.crt ]]; then
+      PKG=(ca-certificates tar make curl jq gnupg python3-venv)
       sudo -- apt-get update
       sudo -- env -- DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends --yes -- "${PKG[@]}"
     fi
