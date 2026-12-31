@@ -38,7 +38,7 @@ def _auth(authn: str, user: str, now: int) -> bytes:
 
     match authn:
         case "oauth":
-            argv = ("mutt-oauth2", "--", state / f"{user}.oauth.gpg")
+            argv = ("mutt-oauth2", "--", state / f"{user}.oauth.asc")
             try:
                 out = check_output(argv, text=True, timeout=_MINUTE, stderr=STDOUT)
             except CalledProcessError as e:

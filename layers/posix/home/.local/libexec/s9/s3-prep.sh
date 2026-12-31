@@ -9,7 +9,7 @@ REMOTES="$TMP/git-remotes.txt"
 DEV="$HOME/dev.localized"
 shift -- 1
 
-ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
+ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 
 for F in "$@"; do
   # shellcheck disable=SC2088
@@ -32,7 +32,7 @@ find "$TMP" -type l -delete
 find "$TMP" -type f -name '.gitignore' -delete
 for F in "$TMP"/**/*; do
   if [[ -f $F ]]; then
-    "${ENCRYPT[@]}" --output "$F.gpg" "$F"
+    "${ENCRYPT[@]}" --output "$F.asc" "$F"
     rm -- "$F"
   fi
 done

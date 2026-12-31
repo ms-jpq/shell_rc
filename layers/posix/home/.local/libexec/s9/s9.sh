@@ -33,7 +33,7 @@ restore)
     printf -- 'Usage: s9 restore\n' >&2
     exit 2
   fi
-  TMP="$(mktemp -d "$PWD/s9.XXXXXXXXXX")"
+  TMP="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
   s5cmd cp -- "$BUCKET/*" "$TMP/" >&2
   printf -- '%s\n' "$TMP"
   exit
@@ -50,8 +50,8 @@ esac
 
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
 
-BACKUP="$TMP/backup.gpg"
-ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
+BACKUP="$TMP/backup.asc"
+ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 
 read -r -d '' -- KEY_CERTS <<- 'AWK' || true
 	/^ - [[:xdigit:]]+$/ { print "--cert=" $2 }
@@ -68,7 +68,7 @@ FILES=(
 "$PREP" "$TMP" "${FILES[@]}"
 
 OPTS=(--delete)
-BW='bitwarden.json.gpg'
+BW='bitwarden.json.asc'
 if command -v -- bw > /dev/null; then
   bw export --format json --raw | "${ENCRYPT[@]}" --output "$TMP/$BW"
 else
