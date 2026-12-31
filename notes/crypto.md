@@ -63,11 +63,9 @@ ARGV=(
   -subj '/CN=<arbitrary text>'
   -days 69420
 
-  -keyout -
-  -out '<root.crt>'
+  -keyout './root.key'
+  -out './root.crt'
 )
-
-"${ARGV[@]}" | sq encrypt --batch --signer-self --for-self > '<root.key.asc>'
 ```
 
 - `critical`: verifier must process ext, or fail
@@ -92,13 +90,12 @@ ARGV=(
   -subj '/CN=<arbitrary text>'
   -days 69420
 
-  -CA '<root.crt>'
-  -CAkey /dev/stdin
-  -out '<intermediate.crt>'
-  -keyout -
-)
+  -CAkey './root.key'
+  -CA './root.crt'
 
-sq decrypt --batch < '<root.key.asc>' | "${ARGV[@]}" | sq encrypt --batch --signer-self --for-self > '<intermediate.key.asc>'
+  -keyout './intermediate.key'
+  -out './intermediate.crt'
+)
 ```
 
 ### OpenSSH Transitional (ML-DSA-44 + Ed25519)
@@ -106,15 +103,8 @@ sq decrypt --batch < '<root.key.asc>' | "${ARGV[@]}" | sq encrypt --batch --sign
 #### 1. Create "Intermediate" CA ( Cannot derive from X.509 currently )
 
 ```bash
-(
-  LINK='./ssh-intermediate.key'
-  exec {FD}>&1
-  ln -sTnfr -- "/dev/fd/$FD" "$LINK"
-  trap 'unlink -- "$LINK"' EXIT
-
-  ssh-keygen -q -N '' -t mldsa44-ed25519 -f "$LINK" -- > /dev/null <<< y
-) | sq encrypt --batch --signer-self --for-self --output './ssh-intermediate.key.asc'
-# {./ssh-intermediate.key.asc,./ssh-intermediate.key.pub}
+ssh-keygen -q -N '' -t mldsa44-ed25519 -f './ssh-intermediate.key' --
+# {./ssh-intermediate.key,./ssh-intermediate.key.pub}
 ```
 
 ```tree
@@ -129,7 +119,7 @@ TrustedUserCAKeys /etc/sshd/foo/ssh-intermediate.key.pub
 #### 2. Delegated Signing
 
 ```bash
-sq decrypt --batch < './ssh-intermediate.key.asc' | ssh-add -
+ssh-add './ssh-intermediate.key'
 
 ssh-keygen -U -s './ssh-intermediate.key.pub' -I '' -n '<target-user>' -V +15m -- './arbitrary.pub'
 # {./arbitrary.pub,./arbitrary-cert.pub}
