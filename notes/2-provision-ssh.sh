@@ -42,7 +42,7 @@ trap 'rm -fr -- "$WORK" || exit 1' EXIT
 
 # TODO: mldsa44-ed25519 - https://github.com/orgs/community/discussions/214623
 ALGO='ed25519'
-KEY="$WORK/ssh.key"
+KEY="$WORK/id_${ALGO//-/_}"
 ASKPASS="$WORK/askpass"
 CA="$WORK/ssh-intermediate.key"
 ENCRYPT=(sq --batch encrypt --for-self --signer-self)
@@ -59,11 +59,11 @@ fi
 
 tee -- "$ASKPASS" > /dev/null << 'BASH'
 #!/usr/bin/env bash
-exec -- sq --batch decrypt < "${0%/*}/ssh.key.passwd.asc"
+exec -- sq --batch decrypt < "$PASSFILE"
 BASH
 chmod 700 -- "$ASKPASS"
 
 openssl rand -base64 32 | "${ENCRYPT[@]}" --output "$KEY.passwd.asc"
-SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="$ASKPASS" ssh-keygen -q -t "$ALGO" -f "$KEY" --
+PASSFILE="$KEY.passwd.asc" SSH_ASKPASS_REQUIRE=force SSH_ASKPASS="$ASKPASS" ssh-keygen -q -t "$ALGO" -f "$KEY" --
 
 mv -f -- "${FILES[@]}" ./

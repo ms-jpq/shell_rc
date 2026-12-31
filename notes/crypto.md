@@ -54,14 +54,14 @@ gpg-agent
 
 ```tree
 Routine
-├── ssh.key                    Passphrase protected
-├── ssh.key.pub                authorized_keys
-└── ssh.key.passwd.asc         OpenPGP encrypted
+├── id_{ALGO}                  Passphrase protected
+├── id_{ALGO}.pub              authorized_keys
+└── id_{ALGO}.passwd.asc       OpenPGP encrypted
 
 Alternative
 ├── ssh-intermediate.key.asc   OpenPGP encrypted
 ├── ssh-intermediate.key.pub   TrustedUserCAKeys
-└── ssh.key-cert.pub           Issued on demand
+└── id_{ALGO}-cert.pub         Issued on demand
 ```
 
 ---
