@@ -39,6 +39,33 @@ gpg-agent
 
 ---
 
+## Transitional Split
+
+```tree
+[C]     ML-DSA-65 + Ed25519  (sq)
+├── [A] ML-DSA-65 + Ed25519  (sq)
+├── [S] ECDSA P-521          (gpg-agent)
+└── [E] ECDH P-521           (gpg-agent)
+```
+
+---
+
+## SSH
+
+```tree
+Routine
+├── ssh.key                    Passphrase protected
+├── ssh.key.pub                authorized_keys
+└── ssh.key.passwd.asc         OpenPGP encrypted
+
+Alternative
+├── ssh-intermediate.key.asc   OpenPGP encrypted
+├── ssh-intermediate.key.pub   TrustedUserCAKeys
+└── ssh.key-cert.pub           Issued on demand
+```
+
+---
+
 ## Primary Keys
 
 ```bash
