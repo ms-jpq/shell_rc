@@ -7,7 +7,7 @@
     <key>EnvironmentVariables</key>
     <dict>
       <key>PATH</key>
-      <string>${HOME}/.local/nix/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+      <string>${HOME}/.local/nix/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
       <key>HOME</key>
       <string>${HOME}</string>
       <key>CHANNEL</key>
