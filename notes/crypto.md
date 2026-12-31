@@ -111,16 +111,25 @@ ARGV=(
 
 ### OpenSSH Transitional (ML-DSA-44 + Ed25519)
 
+#### 1. Create CA ( instead of using a derived key )
+
 ```bash
-ssh-keygen -t mldsa44-ed25519 -f ./ssh-ca
-# {./ssh-ca,./ssh-ca.pub}
+ssh-keygen -t mldsa44-ed25519 -f './ssh-ca.crt' --
+# {./ssh-ca.crt,./ssh-ca.crt.pub}
 ```
 
 ```tree
 /etc/sshd/foo/
-└── ssh-ca.pub
+└── ssh-ca.crt.pub
 ```
 
 ```sshconfig
-TrustedUserCAKeys /etc/sshd/foo/ssh-ca.pub
+TrustedUserCAKeys /etc/sshd/foo/ssh-ca.crt.pub
+```
+
+#### 2. Delegated Signing
+
+```bash
+ssh-keygen -s './ssh-ca.crt' -I '' -n '<target-user>' -V +15m -- './arbitrary.pub'
+# ./arbitrary-cert.pub
 ```
