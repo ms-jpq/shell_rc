@@ -3,19 +3,15 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='fingerprint:,output:,root:,intermediate:'
+LONG_OPTS='output:,root:,intermediate:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
-FINGERPRINT=
 OUT=
 ROOT=Dog
 INTERMEDIATE=Poodle
 while (($#)); do
   case "$1" in
-  --fingerprint)
-    FINGERPRINT="$2"
-    ;;
   --output)
     OUT="$2"
     ;;
@@ -37,7 +33,6 @@ while (($#)); do
   shift -- 2
 done
 
-: "${FINGERPRINT:?}"
 : "${OUT:?}"
 : "${ROOT:?}"
 : "${INTERMEDIATE:?}"
@@ -45,9 +40,9 @@ done
 umask 077
 ulimit -c 0
 
-ENCRYPT=(sq --batch encrypt --for "$FINGERPRINT" --signer "$FINGERPRINT")
-DECRYPT=(sq --batch decrypt --signer "$FINGERPRINT")
-printf -- '%s' 'dog' | "${ENCRYPT[@]}" | "${DECRYPT[@]}" | grep -Fxq dog
+ENCRYPT=(sq --batch encrypt --for-self --signer-self)
+DECRYPT=(sq --batch decrypt)
+"${ENCRYPT[@]}" <<< dog | "${DECRYPT[@]}" | grep -Fxq dog
 
 mkdir -p -- "$OUT"
 cd -- "$OUT"
