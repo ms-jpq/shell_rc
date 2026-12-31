@@ -22,12 +22,10 @@ OpenPGP
 
 ```tree
 OS Keyring
-└── Trust-Me-Bro
-    ├── Passphrase
-    │   └── [C] OpenPGP
-    └── Passphrase
-        └── [E] OpenPGP
-            └── [C] X.509 root
+└── pinentry
+    ├── [C] OpenPGP
+    └── [E] OpenPGP
+        └── [C] X.509 root
 
 ssh-agent
 ├── [S] git -c user.signingKey=
