@@ -21,9 +21,14 @@ REL="${FILE#"$SRC/"}"
 OUT="$DST/$REL"
 mkdir -p -- "${OUT%/*}"
 
+READ=(cat)
+if [[ $ACTION == encrypt ]] && [[ $FILE == "$HOME/.local/secrets/"* ]]; then
+  READ=(sudo -n -- cat)
+fi
+
 case "$ACTION:$FILE" in
 encrypt:*.asc)
-  exec -- cp -- "$FILE" "$OUT"
+  exec -- "${READ[@]}" -- "$FILE" > "$OUT"
   ;;
 encrypt:*)
   CMD=(sq --batch --quiet encrypt --for-self --signer-self)
@@ -39,4 +44,4 @@ decrypt:*)
   ;;
 esac
 
-exec -- "${CMD[@]}" --output "$OUT" < "$FILE"
+"${READ[@]}" -- "$FILE" | "${CMD[@]}" --output "$OUT"

@@ -10,6 +10,7 @@ shift -- 1
 SELF="$(realpath -- "$0")"
 SELF=${SELF%/*}
 CRYPT="$SELF/crypt.sh"
+SECRETS="$HOME/.local/secrets"
 
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
 BUCKET='s3://kfc-home'
@@ -20,6 +21,16 @@ case "$ACTION" in
 ls)
   exec -- s5cmd ls --humanize -- "$BUCKET/*"
   ;;
+lock)
+  if ((EUID)); then
+    exec -- sudo -- "$0" "$ACTION" "$SECRETS"
+  else
+    SECRETS="$1"
+    chown -R -P -h root:wheel "$SECRETS"
+    find -P "$SECRETS" -type f -exec chmod 0600 '{}' +
+    exec -- find -P "$SECRETS" -type d -exec chmod 0755 '{}' +
+  fi
+  ;;
 rmfr)
   read -r -p '>>> (yes/no)?' -- DIE
   if [[ $DIE == 'yes' ]]; then
@@ -29,7 +40,7 @@ rmfr)
   ;;
 restore)
   DST="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
-  s5cmd cp -- "$BUCKET/*" "$DST/" >&2
+  env -C "$DST" -- s5cmd cp -- "$BUCKET/*" ./ >&2
   printf -- '%s\n' "$DST"
   exit
   ;;
@@ -40,7 +51,6 @@ setup)
   ;;
 esac
 
-SECRETS="$HOME/.local/secrets"
 ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 TMP="$(mktemp -d)"
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
@@ -51,9 +61,13 @@ backup)
   OS=s3
   HOST="$BUCKET"
   DST=/
-  OPTS=(--delete)
+  BW='bitwarden.json.asc'
+  OPTS=(--delete --exclude "$BW" --exclude ".local/secrets/$BW")
 
-  bw export --format json --raw | "${ENCRYPT[@]}" --overwrite --output "$SECRETS/bitwarden.json.asc" -- /dev/stdin
+  sudo -v
+  if [[ $* != --no-bw ]]; then
+    bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$SECRETS/$BW"
+  fi
 
   FILES=(
     "$SECRETS"/**/!(.gitignore)
@@ -62,6 +76,7 @@ backup)
     ~/.config/isyncrc
     ~/.config/rclone/rclone.conf
     ~/.gnupg/sshcontrol
+    ~/.local/opt/deepslop/.env
     ~/.local/share/ssh/*.conf
     ~/.netrc
     ~/.ssh/**/!(known_hosts|agent|.gitignore)
@@ -82,4 +97,5 @@ push)
   ;;
 esac
 
-"$SELF/rsync.sh" "$OS" "$TMP/" "$DST" "$HOST" "${OPTS[@]}"
+cd -- "$TMP"
+"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" "${OPTS[@]}"
