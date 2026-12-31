@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 
 if [[ ${RECUR:-} != 1 ]]; then
   umask 077
-  RECUR=1 exec -- xargs -r -0 -n 1 -P 0 -- "$0" "$@"
+  RECUR=1 exec -- xargs -r -0 -n 1 -P 8 -- "$0" "$@"
 fi
 
 ACTION="$1"
@@ -39,4 +39,4 @@ decrypt:*)
   ;;
 esac
 
-exec -- "${CMD[@]}" < "$FILE" > "$OUT"
+exec -- "${CMD[@]}" --output "$OUT" < "$FILE"

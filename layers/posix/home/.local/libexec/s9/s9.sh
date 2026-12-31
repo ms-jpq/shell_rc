@@ -53,7 +53,7 @@ backup)
   DST=/
   OPTS=(--delete)
 
-  bw export --format json --raw | "${ENCRYPT[@]}" --output "$SECRETS/bitwarden.json.asc"
+  bw export --format json --raw | "${ENCRYPT[@]}" --overwrite --output "$SECRETS/bitwarden.json.asc" -- /dev/stdin
 
   FILES=(
     "$SECRETS"/**/!(.gitignore)
@@ -67,6 +67,7 @@ backup)
     ~/.ssh/**/!(known_hosts|agent|.gitignore)
     ~/dev.localized/lab/.facts/**/!(.gitignore)
   )
+  printf -- '%s\0' "${FILES[@]}" | "$CRYPT" encrypt "$HOME" "$TMP"
   ;;
 push)
   HOST="$1"
@@ -81,5 +82,4 @@ push)
   ;;
 esac
 
-printf -- '%s\0' "${FILES[@]}" | "$CRYPT" encrypt "$HOME" "$TMP"
 "$SELF/rsync.sh" "$OS" "$TMP/" "$DST" "$HOST" "${OPTS[@]}"
