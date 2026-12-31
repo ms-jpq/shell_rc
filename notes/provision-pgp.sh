@@ -3,19 +3,15 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:,output:'
+LONG_OPTS='name:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
 NAME=
-OUT=
 while (($#)); do
   case "$1" in
   --name)
     NAME="$2"
-    ;;
-  --output)
-    OUT="$2"
     ;;
   --)
     shift -- 1
@@ -30,7 +26,6 @@ while (($#)); do
 done
 
 : "${NAME:?}"
-: "${OUT:?}"
 
 set -C
 umask 077
@@ -79,7 +74,7 @@ GENERATE_PRIMARY=(
   --cannot-sign
   --cannot-encrypt
   --name "$NAME"
-  --rev-cert "$OUT/revocation.asc"
+  --rev-cert "$WORK/primary.rev"
 )
 BIND=("${STAGED_SQ[@]}" key subkey bind --cert-file - --expiration never --output "$BOUND")
 
@@ -101,7 +96,7 @@ IFS= read -r -d '' -- INSPECT << 'AWK' || true
 /Secret key:/ && !/Secret key: Encrypted/ { exit 1 }
 AWK
 
-mkdir -p -- "$OUT" "$KEYS" "$STAGE" "$SOCKETS"
+mkdir -p -- "$KEYS" "$STAGE" "$SOCKETS"
 
 tee -- "$STAGE/common.conf" > /dev/null << 'EOF'
 use-keyboxd
@@ -135,8 +130,6 @@ FINGERPRINT="$(LC_ALL=C.UTF-8 "${STAGED_SQ[@]}" inspect "$BOUND" | awk -- "$INSP
 ENCRYPT=(sq --batch encrypt --for "$FINGERPRINT" --signer "$FINGERPRINT")
 DECRYPT=(sq --batch decrypt --signer "$FINGERPRINT")
 
-"${STAGED_SQ[@]}" --keyring "$BOUND" cert export --cert "$FINGERPRINT" > "$OUT/certificate.asc"
-
 while read -r _ GRIP; do
   cat -- "$STAGED_KEYS/$GRIP.key" > "$KEYS/$GRIP.key"
 done < "$SUBKEYS"
@@ -146,5 +139,4 @@ sq pki link authorize --unconstrained --cert "$FINGERPRINT" --all >&2
 
 "${ENCRYPT[@]}" <<< dog | "${DECRYPT[@]}" | grep -Fx dog > /dev/null
 
-printf -- '%s\n' "$FINGERPRINT" > "$OUT/fingerprint"
-cat -- "$OUT/fingerprint"
+printf -- '%s\n' "$FINGERPRINT"
