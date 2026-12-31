@@ -85,16 +85,14 @@ sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-
 sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-authenticate
 ```
 
-### X.509 Intermediate (P-384)
+### X.509 Intermediate (ML-DSA-65)
 
 ```bash
-# [C] X.509 Intermediate / OpenSSH CA
+# [C] X.509 Intermediate / mTLS
 ARGV=(
   openssl req
   -new
-
-  -newkey 'ec'
-  -pkeyopt 'ec_paramgen_curve:secp384r1'
+  -newkey 'ML-DSA-65'
 
   -addext 'basicConstraints=critical,CA:TRUE'
   -addext 'keyUsage=critical,keyCertSign,cRLSign'
@@ -111,7 +109,7 @@ ARGV=(
 "${ARGV[@]}"
 ```
 
+### Transitional OpenSSH CA (ML-DSA-44 + Ed25519)
+
 ```bash
-# [PUB] OpenSSH
-openssl x509 -pubkey -noout < '<intermediate.crt>' | ssh-keygen -i -m PKCS8 -f /dev/stdin > '<intermediate.pub>'
 ```
