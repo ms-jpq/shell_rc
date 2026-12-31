@@ -1,4 +1,4 @@
 { stable, ... }:
 {
-  paths = [ stable.s3cmd ];
+  paths = [ stable.s5cmd ];
 }

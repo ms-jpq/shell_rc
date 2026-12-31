@@ -2,25 +2,16 @@
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
+shopt -u failglob
 
 ACTION="$1"
 TMP="$2"
 REMOTES="$TMP/git-remotes.txt"
+DEV="$HOME/dev.localized"
 shift -- 2
 
-case "$OSTYPE" in
-darwin*)
-  DEV="$HOME/dev.localized"
-  ;;
-*)
-  DEV="$HOME/dev"
-  ;;
-esac
-
-GPG_OPTS=()
-if [[ -n ${GPG_USER:-} ]]; then
-  GPG_OPTS+=(--local-user "$GPG_USER")
-fi
+ENCRYPT=(sq --batch --quiet encrypt --binary --for-self --signer-self)
+DECRYPT=(sq --batch --quiet decrypt)
 
 case "$ACTION" in
 push)
@@ -41,14 +32,21 @@ push)
     fi
   done > "$REMOTES"
 
+  find "$TMP" -type l -delete
   find "$TMP" -type f -name '.gitignore' -delete
-  find "$TMP" -type f -exec gpg --batch --yes "${GPG_OPTS[@]}" --encrypt-files -- '{}' +
-  find "$TMP" -type f -not -name '*.gpg' -delete
+  for F in "$TMP"/**/*; do
+    if [[ -f $F ]]; then
+      "${ENCRYPT[@]}" --output "$F.gpg" "$F"
+      rm -- "$F"
+    fi
+  done
   ;;
 pull)
   REL="$TMP/~"
-  find "$REL" -type f -print0 -exec gpg --batch --yes "${GPG_OPTS[@]}" --decrypt-files -- "$REMOTES.gpg" '{}' +
-  find "$REL" -type f -name '*.gpg' -delete
+  for F in "$REMOTES.gpg" "$REL"/**/*.gpg; do
+    "${DECRYPT[@]}" --output "${F%.gpg}" "$F"
+    rm -- "$F"
+  done
 
   for F in "$REL"/**/*; do
     NAME="$HOME${F#"$REL"}"

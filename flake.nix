@@ -23,7 +23,6 @@
             ++ unix
           )
           ++ [
-            stable.bitwarden-cli
             (stable.linkFarm "gpg25" {
               "bin/gpg25" = "${unstable.gnupg_25_experimental}/bin/gpg";
             })

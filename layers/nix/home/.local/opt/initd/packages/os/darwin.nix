@@ -3,6 +3,7 @@
   paths =
     with stable;
     lib.optionals stdenv.hostPlatform.isDarwin [
+      bitwarden-cli
       freerdp
       mpv
       pinentry_mac
