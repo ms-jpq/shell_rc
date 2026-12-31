@@ -1,5 +1,7 @@
 # Crypto
 
+## Ideal Trust Model
+
 ```tree
 OpenPGP
 └── [C] Certification
@@ -72,13 +74,18 @@ ARGV=(
 
 - `cRLSign`: can sign certification revocation list
 
-## Subkeys
+## Sub Keys
 
 ```bash
+# [E] ML-KEM-768 + X25519
 sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-encrypt universal
+
+# [S] [A] ML-DSA-65 + Ed25519
 sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-sign
 sq key subkey add --cipher-suite 'mldsa65-ed25519' --cert '<fingerprint>' --can-authenticate
 ```
+
+### X.509 Intermediate (P-384)
 
 ```bash
 # [C] X.509 Intermediate / OpenSSH CA
