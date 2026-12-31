@@ -3,29 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:'
-GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
-eval -- set -- "$GO"
-
-NAME=
-while (($#)); do
-  case "$1" in
-  --name)
-    NAME="$2"
-    ;;
-  --)
-    shift -- 1
-    break
-    ;;
-  *)
-    set -x
-    exit 2
-    ;;
-  esac
-  shift -- 2
-done
-
-: "${NAME:?}"
+NAME="$1"
 
 set -C
 umask 077
@@ -58,7 +36,7 @@ STAGED_SQ=(
   -- HOME="$WORK" GNUPGHOME="$SOCKETS" sq
 )
 
-GENERATE=("${STAGED_SQ[@]}" --quiet key generate --own-key --profile rfc9580 --expiration never --output -)
+GENERATE=("${STAGED_SQ[@]}" --quiet key generate --own-key --profile rfc9580 --expiration never --output - --rev-cert /dev/null)
 GENERATE_SUBKEYS=(
   "${GENERATE[@]}"
   --signing-algorithm nistp521
@@ -66,7 +44,6 @@ GENERATE_SUBKEYS=(
   --cannot-authenticate
   --name Staging
   --without-password
-  --rev-cert "$WORK/stage.rev"
 )
 GENERATE_PRIMARY=(
   "${GENERATE[@]}"
@@ -74,7 +51,6 @@ GENERATE_PRIMARY=(
   --cannot-sign
   --cannot-encrypt
   --name "$NAME"
-  --rev-cert "$WORK/primary.rev"
 )
 BIND=("${STAGED_SQ[@]}" key subkey bind --cert-file - --expiration never --output "$BOUND")
 
@@ -115,11 +91,11 @@ EOF
   "${GENERATE_SUBKEYS[@]}" | "${GPG[@]}" --import
   "${GPG[@]}" --with-colons --with-keygrip --list-secret-keys | awk -- "$LIST_SUBKEYS" > "$SUBKEYS"
 
-  while read -r FPR GRIP; do
+  while read -r FINGER_PRINT GRIP; do
     COMMANDS=("PASSWD $GRIP" "KEYATTR $GRIP Remote-list: true" /bye)
     "${AGENT[@]}" "${COMMANDS[@]}" | awk -- "$AGENT_STATUS"
     grep -F --text -q -- '(protected-private-key' "$STAGED_KEYS/$GRIP.key"
-    BIND+=(--key "$FPR")
+    BIND+=(--key "$FINGER_PRINT")
   done < "$SUBKEYS"
 
   "${GPG[@]}" --export | "${STAGED_SQ[@]}" cert import
