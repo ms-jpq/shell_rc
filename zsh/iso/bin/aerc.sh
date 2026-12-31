@@ -21,7 +21,7 @@ SANDBOX=(
   "$HOME/.local/libexec/sandbox/libexec/dispatch.sh"
   --network
   --dir "$XDG_CONFIG_HOME/aerc"
-  --dir "$HOME/.local/opt/isync"
+  --dir "$HOME/.local/libexec/isync"
   --dir "$XDG_CACHE_HOME/maildir"
   --dir "$XDG_CACHE_HOME/aerc:rw"
   --dir "$XDG_STATE_HOME/aerc:rw"

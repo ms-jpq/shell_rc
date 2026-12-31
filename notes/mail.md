@@ -5,7 +5,7 @@
 After maildirs have been provisioned
 
 ```bash
-~/.local/opt/isync/daemonize.sh
+~/.local/libexec/isync/daemonize.sh
 ```
 
 ## Oauth2

@@ -41,5 +41,5 @@ shift -- 1
   if [[ -f "$STATE/$CHANNEL.silent" ]]; then
     exit
   fi
-  RECURSION=1 find "$@" -maxdepth 1 -type f -exec ~/.local/opt/maildir/launched.sh '{}' ';'
+  RECURSION=1 find "$@" -maxdepth 1 -type f -exec ~/.local/libexec/maildir/launched.sh '{}' ';'
 } 2>&1 | logger -t "$LABEL"
