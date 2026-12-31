@@ -96,8 +96,8 @@ pruneTags            = true
 [gc]
 worktreePruneExpire = "now"
 
-[gpg]
-format = ssh
+# [gpg]
+# format = ssh
 
 [grep]
 column            = true
