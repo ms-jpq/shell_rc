@@ -1,12 +1,12 @@
 local T = require "tests.lib"
 
-T.test({ "foreign write command global", timeout = 10000 }, function()
+T.test({ "a global BufWriteCmd does not suppress reconciliation", timeout = 10000 }, function()
   local path = T.file { "base" }
+  local writes = 0
   vim.api.nvim_create_autocmd({ "BufWriteCmd" }, {
     pattern = "*",
-    callback = function(args)
-      vim.fn.writefile({ "foreign" }, args.file)
-      vim.bo[args.buf].modified = false
+    callback = function()
+      writes = writes + 1
     end,
   })
 
@@ -17,6 +17,7 @@ T.test({ "foreign write command global", timeout = 10000 }, function()
 
   vim.api.nvim_buf_set_lines(0, 0, -1, true, { "local" })
   vim.cmd.write()
-  assert(vim.deep_equal(vim.fn.readfile(path), { "foreign" }))
+  assert(writes == 1)
+  assert(vim.deep_equal(vim.fn.readfile(path), { "local" }))
   assert(not vim.bo.modified)
 end)

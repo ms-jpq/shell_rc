@@ -63,7 +63,7 @@ local write_selection = function(buf, range)
     end)
     local path = vim.api.nvim_buf_get_name(buf)
     if
-      not pcall(vim.cmd, [[silent write ++p]])
+      not pcall(vim.api.nvim_command, [[silent write ++p]])
       or not vim.api.nvim_buf_is_loaded(buf)
       or vim.api.nvim_buf_get_name(buf) ~= path
     then

@@ -16,10 +16,10 @@ do
   vim.api.nvim_create_autocmd({ "FileChangedShell" }, {
     group = lib.group,
     callback = async(function(args)
-      local dispatch = worker.get(args.buf)
-      if dispatch then
+      local handle = worker.get(args.buf)
+      if handle then
         vim.v.fcs_choice = ""
-        dispatch { type = "wake" }
+        handle.wake()
       else
         vim.v.fcs_choice = "ask"
       end
@@ -44,9 +44,9 @@ do
     group = lib.group,
     pattern = { "buftype", "modifiable", "readonly" },
     callback = async(function(args)
-      local dispatch = worker.get(args.buf)
-      if dispatch then
-        dispatch { type = "wake" }
+      local handle = worker.get(args.buf)
+      if handle then
+        handle.wake()
       end
       if args.match == "buftype" then
         if vim.bo[args.buf].buftype == "" then

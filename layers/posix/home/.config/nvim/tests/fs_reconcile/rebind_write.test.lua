@@ -33,3 +33,26 @@ T.test({ "rebind write", timeout = 10000 }, function()
   assert(vim.deep_equal(vim.fn.readfile(after), { "local" }))
   assert(writes == 1, vim.inspect { writes = writes })
 end)
+
+T.test({ "renaming during autosave leaves the destination untouched" }, function()
+  local before, after = T.file { "before" }, T.file { "after" }
+  vim.cmd.edit(before)
+  require "goto.fs_reconcile"
+  vim.cmd [[doautocmd VimEnter]]
+  local renamed = false
+  vim.api.nvim_create_autocmd("BufWritePre", {
+    buffer = 0,
+    once = true,
+    nested = true,
+    callback = function()
+      vim.cmd.file(after)
+      renamed = true
+    end,
+  })
+  vim.api.nvim_buf_set_lines(0, 0, -1, true, { "local" })
+  T.eventually(function()
+    return renamed
+  end)
+  T.eq({ "before" }, vim.fn.readfile(before))
+  T.eq({ "after" }, vim.fn.readfile(after))
+end)
