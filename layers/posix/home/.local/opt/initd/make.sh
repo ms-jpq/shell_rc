@@ -9,7 +9,7 @@ linux*)
   source -- /etc/os-release
 
   case "${ID:-}" in
-  nix | nixos)
+  nixos)
     MAKE=(
       nix
       --extra-experimental-features 'nix-command flakes'

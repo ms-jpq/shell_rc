@@ -85,7 +85,7 @@ darwin*)
   ;;
 linux*)
   case "$ENV_ID" in
-  nix | nixos)
+  nixos)
     OS=nixos
     ;;
   ubuntu | debian)

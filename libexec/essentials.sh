@@ -12,7 +12,7 @@ linux*)
   source -- /etc/os-release
 
   case "${ID:-}" in
-  nix | nixos)
+  nixos)
     hash -- nix tar
     ;;
   ubuntu | debian)
