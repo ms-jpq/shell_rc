@@ -6,7 +6,7 @@ let
   sequoia =
     let
       dependencies = [
-        (if hostPlatform.isDarwin then stable.openssl_4_1 else stable.openssl)
+        stable.openssl_4_1
       ]
       ++ lib.optionals hostPlatform.isLinux [
         stable.sqlite
