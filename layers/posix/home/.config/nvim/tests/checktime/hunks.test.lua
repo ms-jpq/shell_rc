@@ -138,6 +138,18 @@ T.test({ "replacement preserves the current window when updating another buffer"
   T.eq({ "dog", "lil", "wang" }, lines(tracked))
 end)
 
+T.test({ "applying a replacement without highlighting leaves no flash" }, function()
+  local hunks = require "goto.fs_reconcile.hunks"
+  local util = require "goto.fs_reconcile.util"
+  local buf = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "dog" })
+  T.patch(vim.hl, "range", function()
+    error "unexpected highlight"
+  end)
+  hunks.apply(buf, hunks.plan(true, util.buffer(buf), { text = "DOG", endofline = true }))
+  T.eq({ "DOG" }, lines(buf))
+end)
+
 T.test({ "replacement marks each changed range" }, function()
   local buf = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "dog", "lil", "wang", "end" })
