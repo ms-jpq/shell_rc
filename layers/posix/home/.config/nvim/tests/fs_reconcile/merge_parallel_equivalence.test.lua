@@ -10,6 +10,7 @@ T.test({ "worker merges agree with synchronous merges", timeout = 10000, isolate
       for _, remote in ipairs(texts) do
         local expected = merge(base, local_text, remote)
         local actual = hunks.merge(
+          false,
           { text = base, endofline = true },
           { text = local_text, endofline = true },
           { text = remote, endofline = true }

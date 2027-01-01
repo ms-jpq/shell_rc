@@ -16,7 +16,7 @@ T.test({ "undo boundary", timeout = 10000 }, function()
 
   local run = function(text)
     local current = util.buffer(buf)
-    local replacement = apply.plan(current, { text = string.sub(text, 1, -2), endofline = true })
+    local replacement = apply.plan(false, current, { text = string.sub(text, 1, -2), endofline = true })
     apply.apply(buf, replacement, function() end)
   end
 

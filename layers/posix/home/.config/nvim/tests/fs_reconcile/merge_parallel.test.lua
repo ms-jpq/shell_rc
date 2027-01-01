@@ -34,7 +34,7 @@ T.test({ "parallel merge regions preserve results and task isolation", timeout =
   for left, local_text in ipairs(texts) do
     for right, remote in ipairs(texts) do
       local base = texts[(left + right - 2) % #texts + 1]
-      local result = hunks.merge(value(base), value(local_text), value(remote))
+      local result = hunks.merge(false, value(base), value(local_text), value(remote))
       local expected = merge.merge(base, local_text, remote)
       assert(
         result.text == expected,
@@ -57,8 +57,12 @@ T.test({ "parallel merge regions preserve results and task isolation", timeout =
     regions = #tasks
     return all(tasks)
   end)
-  local result =
-    hunks.merge(value(table.concat(base, "\n")), value(table.concat(left, "\n")), value(table.concat(right, "\n")))
+  local result = hunks.merge(
+    false,
+    value(table.concat(base, "\n")),
+    value(table.concat(left, "\n")),
+    value(table.concat(right, "\n"))
+  )
   async.all = all
   assert(regions == 20, vim.inspect { regions = regions })
   assert(result.text == table.concat(expected, "\n"), vim.inspect(result))
@@ -68,7 +72,7 @@ T.test({ "parallel merge regions preserve results and task isolation", timeout =
   local outcomes = {}
   for index = 1, remaining do
     async.run(function()
-      local ok, merged = pcall(hunks.merge, value "dog runs", value "dog\nruns", value "dog walks")
+      local ok, merged = pcall(hunks.merge, false, value "dog runs", value "dog\nruns", value "dog walks")
       outcomes[index] = { ok, merged }
       remaining = remaining - 1
       if remaining == 0 then

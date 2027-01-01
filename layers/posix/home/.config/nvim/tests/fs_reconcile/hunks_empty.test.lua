@@ -7,7 +7,7 @@ T.test({ "hunks empty", timeout = 10000 }, function()
   local buf = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "" })
 
-  local replacement = hunks.plan(util.buffer(buf), { text = "dog\ncat", endofline = true })
+  local replacement = hunks.plan(false, util.buffer(buf), { text = "dog\ncat", endofline = true })
   assert(
     vim.deep_equal(replacement.changes, {
       { start = 0, finish = 1, records = { "dog\n", "cat\n" } },

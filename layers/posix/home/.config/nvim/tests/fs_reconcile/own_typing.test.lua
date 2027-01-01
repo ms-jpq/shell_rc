@@ -11,9 +11,9 @@ T.test({ "own typing", timeout = 10000 }, function()
 
   local merges = {}
   local merge = hunks.merge
-  T.patch(hunks, "merge", function(base, current, disk)
+  T.patch(hunks, "merge", function(sync, base, current, disk)
     table.insert(merges, { base = base.text, current = current.text, disk = disk.text })
-    return merge(base, current, disk)
+    return merge(sync, base, current, disk)
   end)
 
   for index, delay in ipairs { 0, 20, 100, 280, 310, 400, 650 } do

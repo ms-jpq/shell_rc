@@ -7,7 +7,7 @@ end
 local replace = function(buf, target, mark)
   local hunks = require "goto.fs_reconcile.hunks"
   local util = require "goto.fs_reconcile.util"
-  local plan = hunks.plan(util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
+  local plan = hunks.plan(false, util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
   hunks.apply(buf, plan, mark or function() end)
 end
 
@@ -192,7 +192,7 @@ T.test({ "replacement keeps final empty records separate from endofline" }, func
           vim.api.nvim_buf_set_lines(buf, 0, -1, true, before)
           vim.bo[buf].endofline = endofline
           local expected = { text = table.concat(after, "\n"), endofline = endofline }
-          hunks.apply(buf, hunks.plan(util.buffer(buf), expected), function() end)
+          hunks.apply(buf, hunks.plan(false, util.buffer(buf), expected), function() end)
           T.eq(after, lines(buf))
           assert(util.same_buffer(expected, util.buffer(buf)))
           T.eq(fileformat, vim.bo[buf].fileformat)

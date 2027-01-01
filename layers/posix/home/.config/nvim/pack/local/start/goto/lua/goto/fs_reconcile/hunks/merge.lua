@@ -26,9 +26,21 @@ end
 ---@param local_text string
 ---@param remote_text string
 ---@return string?
-M.extension = function(base, local_text, remote_text)
+M.trivial = function(base, local_text, remote_text)
+  if local_text == remote_text or remote_text == base then
+    return local_text
+  elseif local_text == base then
+    return remote_text
+  end
+end
+
+---@param base string
+---@param local_text string
+---@param remote_text string
+---@return string?
+M.shortcut = function(base, local_text, remote_text)
   local boundary = base == "" and "" or lib.LF
-  return extension(base, local_text, remote_text, boundary, boundary)
+  return M.trivial(base, local_text, remote_text) or extension(base, local_text, remote_text, boundary, boundary)
 end
 
 ---@param left string
@@ -316,10 +328,9 @@ end
 ---@param remote_text string
 ---@return string
 M.resolve = function(base, local_text, remote_text)
-  if local_text == remote_text or remote_text == base then
-    return local_text
-  elseif local_text == base then
-    return remote_text
+  local text = M.trivial(base, local_text, remote_text)
+  if text then
+    return text
   elseif base == "" then
     return record_extension(local_text, remote_text) or local_text .. remote_text
   elseif local_text == "" or remote_text == "" then
@@ -386,15 +397,9 @@ end
 ---@param remote_text string
 ---@return string
 M.merge = function(base, local_text, remote_text)
-  if local_text == remote_text or remote_text == base then
-    return local_text
-  elseif local_text == base then
-    return remote_text
-  end
-
-  local ext = M.extension(base, local_text, remote_text)
-  if ext then
-    return ext
+  local text = M.shortcut(base, local_text, remote_text)
+  if text then
+    return text
   end
 
   local parts = {}

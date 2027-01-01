@@ -11,11 +11,17 @@ local cursor_ns = vim.api.nvim_create_namespace "fs-reconcile-cursor"
 ---@field changes FsReconcileHunk[]
 ---@field endofline boolean
 
+---@param sync boolean
 ---@param current FsReconcileBuffer
 ---@param target FsReconcileBuffer
 ---@return FsReconcileReplacement
-M.plan = function(current, target)
-  local changes = async.work(diff.worker, current.text, target.text)
+M.plan = function(sync, current, target)
+  local changes
+  if sync then
+    changes = diff.plan(current.text, target.text)
+  else
+    changes = async.work(diff.worker, current.text, target.text)
+  end
   if current.text == "" and target.text ~= "" then
     changes[1].finish = 1
   end
@@ -96,37 +102,39 @@ M.apply = function(buf, replacement, mark)
   end)
 end
 
+---@param base string
+---@param current string
+---@param remote string
+---@return string
+local parallel_merge = function(base, current, remote)
+  local text = merge.shortcut(base, current, remote)
+  if text then
+    return text
+  end
+
+  local parts = async.work(merge.prepare_worker, base, current, remote)
+  local tasks = vim
+    .iter(parts)
+    :map(function(part)
+      return function()
+        return merge.trivial(unpack(part)) or async.work(merge.resolve_worker, unpack(part))
+      end
+    end)
+    :totable()
+  return string.sub(table.concat(async.all(tasks)), 1, -#lib.LF - 1)
+end
+
+---@param sync boolean
 ---@param base FsReconcileBuffer
 ---@param local_value FsReconcileBuffer
 ---@param remote FsReconcileBuffer
 ---@return FsReconcileBuffer
-M.merge = function(base, local_value, remote)
-  local text
-  if local_value.text == remote.text then
-    text = local_value.text
-  elseif local_value.text == base.text then
-    text = remote.text
-  elseif remote.text == base.text then
-    text = local_value.text
-  else
-    text = merge.extension(base.text, local_value.text, remote.text)
-  end
-
-  if not text then
-    local parts = async.work(merge.prepare_worker, base.text, local_value.text, remote.text)
-    local tasks = vim
-      .iter(parts)
-      :map(function(part)
-        return function()
-          return async.work(merge.resolve_worker, unpack(part))
-        end
-      end)
-      :totable()
-    local resolved = async.all(tasks)
-    text = string.sub(table.concat(resolved), 1, -#lib.LF - 1)
-  end
-
-  return { text = text, endofline = util.merge_endofline(base, local_value, remote) }
+M.merge = function(sync, base, local_value, remote)
+  local resolve = sync and merge.merge or parallel_merge
+  return {
+    text = resolve(base.text, local_value.text, remote.text),
+    endofline = util.merge_endofline(base, local_value, remote),
+  }
 end
 
 return M

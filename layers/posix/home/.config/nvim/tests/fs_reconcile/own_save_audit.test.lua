@@ -17,9 +17,9 @@ T.test({ "own save audit", timeout = 10000 }, function()
 
   local merges = {}
   local merge = hunks.merge
-  T.patch(hunks, "merge", function(base, current, disk)
+  T.patch(hunks, "merge", function(sync, base, current, disk)
     table.insert(merges, { base = base.text, current = current.text, disk = disk.text })
-    return merge(base, current, disk)
+    return merge(sync, base, current, disk)
   end)
 
   local read_file = util.read_file

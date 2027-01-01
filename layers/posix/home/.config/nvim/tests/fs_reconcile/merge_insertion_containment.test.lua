@@ -21,6 +21,7 @@ T.test({ "nested insertions are included once", timeout = 10000, isolate = false
       local actual = merge.merge(case.base, left, right)
       assert(actual == case.right, vim.inspect { case = case, pair = pair, actual = actual })
       local result = hunks.merge(
+        false,
         { text = case.base, endofline = true },
         { text = left, endofline = true },
         { text = right, endofline = true }
@@ -39,6 +40,7 @@ T.test({ "nested insertions are included once", timeout = 10000, isolate = false
       local actual = merge.merge("dog", "dog\n" .. left, "dog\n" .. right)
       assert(actual == "dog\n" .. left .. "\n" .. right, vim.inspect { pair = pair, actual = actual })
       local result = hunks.merge(
+        false,
         { text = "dog", endofline = true },
         { text = "dog\n" .. left, endofline = true },
         { text = "dog\n" .. right, endofline = true }
@@ -48,6 +50,7 @@ T.test({ "nested insertions are included once", timeout = 10000, isolate = false
       actual = merge.merge("dog", left .. "\ndog", right .. "\ndog")
       assert(actual == expected, vim.inspect { pair = pair, expected = expected, actual = actual })
       result = hunks.merge(
+        false,
         { text = "dog", endofline = true },
         { text = left .. "\ndog", endofline = true },
         { text = right .. "\ndog", endofline = true }

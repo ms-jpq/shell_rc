@@ -106,6 +106,7 @@ T.test({ "repeated-content conflicts preserve independent edits", timeout = 1000
     synchronous = merge,
     asynchronous = function(base, left, right)
       return hunks.merge(
+        false,
         { text = base, endofline = true },
         { text = left, endofline = true },
         { text = right, endofline = true }

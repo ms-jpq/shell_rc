@@ -60,6 +60,7 @@ T.test({ "appended newlines and nested insertions are preserved", timeout = 1000
     synchronous = merge,
     asynchronous = function(base, left, right)
       return hunks.merge(
+        false,
         { text = base, endofline = true },
         { text = left, endofline = true },
         { text = right, endofline = true }

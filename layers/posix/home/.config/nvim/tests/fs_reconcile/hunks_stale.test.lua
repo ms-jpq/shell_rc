@@ -7,7 +7,7 @@ T.test({ "hunks stale", timeout = 10000 }, function()
   local buf = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "base" })
   local current = util.buffer(buf)
-  local replacement = apply.plan(current, { text = "remote", endofline = true })
+  local replacement = apply.plan(false, current, { text = "remote", endofline = true })
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "local" })
 
   assert(current.changedtick ~= vim.api.nvim_buf_get_changedtick(buf))

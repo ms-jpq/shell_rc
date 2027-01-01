@@ -43,7 +43,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
   setup(actual)
 
   local current = util.buffer(actual)
-  local replacement = apply.plan(current, { text = table.concat(after, "\n"), endofline = true })
+  local replacement = apply.plan(false, current, { text = table.concat(after, "\n"), endofline = true })
   local before_views = views()
   apply.apply(actual, replacement, function() end)
   local observed = views()
@@ -59,7 +59,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
     vim.api.nvim_buf_set_lines(buf, 0, -1, true, before)
     setup(buf)
 
-    local change = apply.plan(util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
+    local change = apply.plan(false, util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
     apply.apply(buf, change, function() end)
     for index, view in ipairs(views()) do
       local spec = specs[index]
@@ -84,7 +84,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
     vim.api.nvim_win_set_buf(win, same_size_buf)
     vim.api.nvim_win_set_cursor(win, { index + 11, 0 })
   end
-  local same_size_change = apply.plan(util.buffer(same_size_buf), {
+  local same_size_change = apply.plan(false, util.buffer(same_size_buf), {
     text = table.concat(same_size, "\n"),
     endofline = true,
   })

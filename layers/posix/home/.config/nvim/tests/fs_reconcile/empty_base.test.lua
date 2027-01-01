@@ -23,6 +23,7 @@ T.test({ "empty base keeps agreement and containment, otherwise joins buffer bef
       local expected = case.expected or left .. "\n" .. right
       T.eq(expected, merge("", left, right), case)
       local result = hunks.merge(
+        false,
         { text = "", endofline = false },
         { text = left, endofline = true },
         { text = right, endofline = true }

@@ -9,7 +9,7 @@ T.test({ "hunk mark failure", timeout = 10000 }, function()
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "a", "b", "c" })
   vim.api.nvim_win_set_cursor(0, { 2, 0 })
 
-  local replacement = hunks.plan(util.buffer(buf), { text = "A\nb\nC", endofline = false })
+  local replacement = hunks.plan(false, util.buffer(buf), { text = "A\nb\nC", endofline = false })
   local ok = pcall(hunks.apply, buf, replacement, function()
     error "highlight failed"
   end)

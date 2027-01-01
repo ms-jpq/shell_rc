@@ -31,7 +31,11 @@ T.test({ "single line replacements preserve native cursor and scroll state", tim
           vim.api.nvim_buf_set_lines(direct, 0, -1, true, { after })
           local expected = vim.fn.winsaveview()
           setup(actual, before, col)
-          hunks.apply(actual, hunks.plan(util.buffer(actual), { text = after, endofline = true }), function() end)
+          hunks.apply(
+            actual,
+            hunks.plan(false, util.buffer(actual), { text = after, endofline = true }),
+            function() end
+          )
           local observed = vim.fn.winsaveview()
           for _, key in ipairs { "lnum", "col", "curswant", "topline", "leftcol", "skipcol", "coladd" } do
             assert(
@@ -76,7 +80,7 @@ T.test({ "small multiline replacements retain valid cursor anchors", timeout = 2
         vim.api.nvim_win_set_cursor(0, { row, 0 })
         hunks.apply(
           buf,
-          hunks.plan(util.buffer(buf), { text = table.concat(after, "\n"), endofline = true }),
+          hunks.plan(false, util.buffer(buf), { text = table.concat(after, "\n"), endofline = true }),
           function() end
         )
         T.eq(after, vim.api.nvim_buf_get_lines(buf, 0, -1, true))

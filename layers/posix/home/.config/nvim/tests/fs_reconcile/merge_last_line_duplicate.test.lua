@@ -7,7 +7,7 @@ T.test({ "last-line end-of-line changes do not duplicate content", timeout = 100
   local local_value = { text = "a", endofline = true }
   local remote = { text = "x\na", endofline = true }
 
-  local merged = merge(base, local_value, remote)
+  local merged = merge(false, base, local_value, remote)
   assert(
     vim.deep_equal(merged, remote),
     vim.inspect { base = base, local_value = local_value, remote = remote, merged = merged }
