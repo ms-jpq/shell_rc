@@ -58,10 +58,10 @@ exports)
   trap 'sudo -- rm -fr -- "$TMP" || exit 1' EXIT
 
   bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$TMP/$BW"
-  sq key export "${CERTS[@]}" | sq packet dearmor | sudo -- sponge "$TMP/backup.pgp"
+  sq key export "${CERTS[@]}" | sq packet dearmor | sudo -- sponge "$TMP/sequoia.pgp"
 
   set -x
-  FILES=("$TMP"/{"$BW",backup.pgp})
+  FILES=("$TMP"/{"$BW",sequoia.pgp})
   sudo -- chmod 0600 "${FILES[@]}"
   exec -- sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
   ;;
@@ -72,13 +72,11 @@ esac
 TMP="$(mktemp -d)"
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
 
-OPTS=()
 case "$ACTION" in
 backup)
   OS=s3
   HOST="$BUCKET"
   DST=/
-  OPTS=(--delete --exclude "$BW" --exclude ".local/secrets/$BW")
 
   sudo -v
 
@@ -113,4 +111,4 @@ push)
 esac
 
 cd -- "$TMP"
-"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" "${OPTS[@]}" | column -t
+"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" --delete | column -t
