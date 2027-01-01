@@ -16,6 +16,7 @@
     gettext
     git
     gnugrep
+    gnum4
     gnumake
     gnused
     gnutar
