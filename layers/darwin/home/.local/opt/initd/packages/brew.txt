@@ -1,5 +1,3 @@
 # + podman
 # + podman-compose
 # + podman-tui
-+ sequoia-chameleon-gnupg
-+ sequoia-sq
