@@ -107,7 +107,7 @@ ARGV=(
 # [C] X.509 Intermediate / mTLS
 ARGV=(
   openssl req
-  -new
+  -new -x509
   -newkey 'ML-DSA-65'
   -noenc
 
