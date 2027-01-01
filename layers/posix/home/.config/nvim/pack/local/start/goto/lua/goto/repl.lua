@@ -1,7 +1,6 @@
 local async = require "goto.async"
 local cmds = require "goto.commands"
 local lib = require "goto.lib"
-local worker = require "goto.fs_reconcile.worker"
 
 local M = {}
 
@@ -48,7 +47,7 @@ local selection = function(args)
   return { lo - 1, col_lo - 1, hi - 1, col_hi }
 end
 
-local with_extmark = function(buf, range, callback)
+local write_selection = function(buf, range)
   return lib.scope(function(defer)
     local row, col, end_row, end_col = unpack(range)
     local mark = vim.api.nvim_buf_set_extmark(buf, ns, row, col, {
@@ -63,7 +62,11 @@ local with_extmark = function(buf, range, callback)
       end
     end)
     local path = vim.api.nvim_buf_get_name(buf)
-    if callback(buf) or not vim.api.nvim_buf_is_loaded(buf) or vim.api.nvim_buf_get_name(buf) ~= path then
+    if
+      not pcall(vim.cmd, [[silent write ++p]])
+      or not vim.api.nvim_buf_is_loaded(buf)
+      or vim.api.nvim_buf_get_name(buf) ~= path
+    then
       return
     end
     local r, c, details = unpack(vim.api.nvim_buf_get_extmark_by_id(buf, ns, mark, { details = true }))
@@ -145,7 +148,7 @@ local run_repl = function(all)
     if vim.api.nvim_buf_get_name(buf) == "" or (buftype ~= "" and buftype ~= "acwrite") then
       return
     end
-    local range = with_extmark(buf, selection(args), worker.flush)
+    local range = write_selection(buf, selection(args))
     if not range then
       vim.notify([[🚫]], vim.log.levels.ERROR)
       return
