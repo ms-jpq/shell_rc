@@ -8,10 +8,10 @@ let
   toolchains =
     let
       dir = initd + "/packages/toolchains";
-      files = builtins.filter (lib.hasSuffix ".nix") (builtins.attrNames (builtins.readDir dir));
+      files = lib.fileset.toList (lib.fileset.fileFilter (f: f.hasExt "nix") dir);
       toolchain = file: {
-        name = lib.removeSuffix ".nix" file;
-        value = (import (dir + "/${file}") channels).paths;
+        name = lib.removeSuffix ".nix" (baseNameOf file);
+        value = (import file channels).paths;
       };
     in
     builtins.listToAttrs (map toolchain files) // { inherit sequoia; };
