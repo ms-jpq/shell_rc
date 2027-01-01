@@ -60,10 +60,10 @@ exports)
   bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$TMP/$BW"
   sq key export "${CERTS[@]}" | sq packet dearmor | sudo -- sponge "$TMP/backup.pgp"
 
+  set -x
   FILES=("$TMP"/{"$BW",backup.pgp})
   sudo -- chmod 0600 "${FILES[@]}"
-  sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
-  exit
+  exec -- sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
   ;;
 *)
   ;;
