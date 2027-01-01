@@ -58,10 +58,10 @@ exports)
   trap 'sudo -- rm -fr -- "$TMP" || exit 1' EXIT
 
   bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$TMP/$BW"
-  sq key export "${CERTS[@]}" | sq packet dearmor | sudo -- sponge "$TMP/sequoia.pgp"
+  sq key export "${CERTS[@]}" | sq --quiet encrypt --signer-self --with-password | sudo -- sponge "$TMP/sequoia.pgp.asc"
 
   set -x
-  FILES=("$TMP"/{"$BW",sequoia.pgp})
+  FILES=("$TMP"/{"$BW",sequoia.pgp.asc})
   sudo -- chmod 0600 "${FILES[@]}"
   exec -- sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
   ;;
