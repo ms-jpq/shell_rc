@@ -28,6 +28,7 @@
 *.mm    diff=objc
 *.pdf   diff=pdf
 *.pem   diff=cert
+*.pgp   diff=gpg
 *.php   diff=php
 *.pl    diff=perl
 *.plist diff=plist

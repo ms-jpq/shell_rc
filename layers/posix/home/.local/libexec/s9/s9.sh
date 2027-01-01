@@ -51,10 +51,7 @@ setup)
 exports)
   ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 
-  read -r -d '' -- KEY_CERTS << 'AWK' || true
-/^ - [[:xdigit:]]+$/ { print "--cert=" $2 }
-AWK
-  KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
+  KEYS="$(sq --batch config get encrypt.for-self | awk -F '"' '{ print "--cert=" $2 }')"
   readarray -t CERTS <<< "$KEYS"
 
   TMP="$(sudo -- mktemp -d "$SECRETS/.exports.XXXXXXXX")"
