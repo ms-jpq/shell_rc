@@ -28,6 +28,7 @@ darwin)
     --links
     --executability
     --times
+    --omit-dir-times
     --rsh "${CONN[*]@Q}"
   )
   exec -- "${RSYNC[@]}" -- "$SRC" "$DST"
