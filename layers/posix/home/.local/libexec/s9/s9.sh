@@ -11,6 +11,7 @@ SELF="$(realpath -- "$0")"
 SELF=${SELF%/*}
 CRYPT="$SELF/crypt.sh"
 SECRETS="$HOME/.local/secrets"
+BW='bitwarden.json.asc'
 
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
 BUCKET='s3://kfc-home'
@@ -47,11 +48,30 @@ restore)
 setup)
   exec -- "$SELF/setup.sh" "$@"
   ;;
+exports)
+  ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
+
+  read -r -d '' -- KEY_CERTS << 'AWK' || true
+/^ - [[:xdigit:]]+$/ { print "--cert=" $2 }
+AWK
+  KEYS="$(sq --batch key list | awk -- "$KEY_CERTS")"
+  readarray -t CERTS <<< "$KEYS"
+
+  TMP="$(sudo -- mktemp -d "$SECRETS/.exports.XXXXXXXX")"
+  trap 'sudo -- rm -fr -- "$TMP" || exit 1' EXIT
+
+  bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$TMP/$BW"
+  sq key export "${CERTS[@]}" | sq packet dearmor | sudo -- sponge "$TMP/backup.pgp"
+
+  FILES=("$TMP"/{"$BW",backup.pgp})
+  sudo -- chmod 0600 "${FILES[@]}"
+  sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
+  exit
+  ;;
 *)
   ;;
 esac
 
-ENCRYPT=(sq --batch --quiet encrypt --for-self --signer-self)
 TMP="$(mktemp -d)"
 trap 'rm -fr -- "$TMP" || exit 1' EXIT
 
@@ -61,13 +81,9 @@ backup)
   OS=s3
   HOST="$BUCKET"
   DST=/
-  BW='bitwarden.json.asc'
   OPTS=(--delete --exclude "$BW" --exclude ".local/secrets/$BW")
 
   sudo -v
-  if [[ $* != --no-bw ]]; then
-    bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$SECRETS/$BW"
-  fi
 
   FILES=(
     "$SECRETS"/**/!(.gitignore)
