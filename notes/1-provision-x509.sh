@@ -54,12 +54,14 @@ CA=(
   openssl req
   -new -x509
   -newkey ML-DSA-65
+
   -days 69420
   -addext 'basicConstraints=critical,CA:TRUE'
   -addext 'keyUsage=critical,keyCertSign,cRLSign'
+
   -keyout -
 )
-ISSUE=("${CA[@]}" -noenc -CA ./root.crt -CAkey /dev/stdin -subj "/CN=$INTERMEDIATE" -out ./intermediate.crt)
+ISSUE=("${CA[@]}" -noenc -CAkey /dev/stdin -CA ./root.crt -subj "/CN=$INTERMEDIATE" -out ./intermediate.crt)
 
 "${CA[@]}" -subj "/CN=$ROOT" -out ./root.crt | "${ENCRYPT[@]}" --output ./root.key.asc
 "${DECRYPT[@]}" < ./root.key.asc | "${ISSUE[@]}" | "${ENCRYPT[@]}" --output ./intermediate.key.asc
