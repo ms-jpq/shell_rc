@@ -10,10 +10,11 @@ T.test({ "hunk mark failure", timeout = 10000 }, function()
   vim.api.nvim_win_set_cursor(0, { 2, 0 })
 
   local replacement = hunks.plan(false, util.buffer(buf), { text = "A\nb\nC", endofline = false })
-  local ok = pcall(hunks.apply, buf, replacement, function()
+  T.patch(vim.hl, "range", function()
     error "highlight failed"
   end)
 
+  local ok = pcall(hunks.apply, buf, replacement, true)
   assert(not ok)
   local ns = vim.api.nvim_create_namespace "fs-reconcile-cursor"
   assert(#vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, {}) == 0)

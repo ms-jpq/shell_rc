@@ -12,6 +12,13 @@ local lib = require "goto.lib"
 ---@field version? uv.fs_stat.result
 ---@field encoding string
 
+---@class FsReconcileState
+---@field path string
+---@field changedtick integer
+---@field base? FsReconcileBase
+---@field local_at? integer
+---@field remote_at? integer
+
 ---@class FsReconcilePoller
 ---@field close fun()
 
@@ -30,6 +37,25 @@ M.READ = {
   OPAQUE = "opaque",
   UNSTABLE = "unstable",
 }
+
+---@param now integer
+---@param at integer
+---@param quiet integer
+---@return integer
+M.remaining = function(now, at, quiet)
+  return math.max(0, math.floor(quiet - lib.ns_to_ms(now - at)))
+end
+
+---@param buf integer
+---@param path string
+---@return FsReconcileState
+M.new_state = function(buf, path)
+  return {
+    path = path,
+    changedtick = vim.api.nvim_buf_get_changedtick(buf),
+    local_at = vim.bo[buf].modified and vim.uv.hrtime() or nil,
+  }
+end
 
 ---@param left? uv.fs_stat.result
 ---@param right? uv.fs_stat.result
@@ -128,15 +154,6 @@ M.buffer = function(buf)
     endofline = vim.bo[buf].endofline,
     changedtick = vim.api.nvim_buf_get_changedtick(buf),
   }
-end
-
----@param buf integer
----@return FsReconcileWriteSnapshot
-M.write_snapshot = function(buf)
-  local value = M.buffer(buf)
-  ---@cast value FsReconcileWriteSnapshot
-  value.encoding = buffer_encoding(buf)
-  return value
 end
 
 ---@param path string
@@ -245,12 +262,36 @@ M.read_file = function(buf, path, base)
 end
 
 ---@param buf integer
----@param path string
----@param written FsReconcileBase
----@return FsReconcileBase
-M.confirm_write = function(buf, path, written)
-  local observed = M.read_file(buf, path, written)
-  return observed and M.same_buffer(observed, written) and observed or written
+---@param suffix string
+---@param preserve? "readonly"|"fixendofline"
+M.write = function(buf, suffix, preserve)
+  local bo = vim.bo[buf]
+  local previous = preserve and bo[preserve]
+  if preserve == "fixendofline" then
+    bo.fixendofline = false
+  end
+  local ok, err = pcall(function()
+    vim.cmd("noautocmd silent write" .. suffix)
+  end)
+  if preserve then
+    bo[preserve] = previous
+  end
+  assert(ok, err)
+end
+
+---@param buf integer
+---@return FsReconcileBase base
+---@return integer changedtick
+---@return boolean confirmed
+M.confirm_write = function(buf)
+  local written = M.buffer(buf)
+  ---@cast written FsReconcileWriteSnapshot
+  written.encoding = buffer_encoding(buf)
+  local observed = M.read_file(buf, vim.api.nvim_buf_get_name(buf), written)
+  if observed and M.same_buffer(observed, written) then
+    return observed, written.changedtick, true
+  end
+  return written, written.changedtick, false
 end
 
 return M

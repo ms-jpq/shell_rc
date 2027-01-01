@@ -50,7 +50,7 @@ local record_extension = function(left, right)
   return extension("", left, right, "", lib.LF)
 end
 
----@class FsReconcileHunkComponent
+---@class FsReconcileHunkComponent : FsReconcileRange
 ---@field local_patches FsReconcileHunk[]
 ---@field remote_patches FsReconcileHunk[]
 
@@ -158,28 +158,17 @@ end
 ---@param right FsReconcileHunk
 ---@return boolean
 local overlaps = function(left, right)
-  if insertion(left) and insertion(right) then
-    return left.start == right.start
-  elseif insertion(left) then
-    return right.start < left.start and left.start < right.finish
-  elseif insertion(right) then
-    return left.start < right.start and right.start < left.finish
-  end
-  return left.start < right.finish and right.start < left.finish
+  return (left.start < right.finish and right.start < left.finish)
+    or (insertion(left) and insertion(right) and left.start == right.start)
 end
 
 ---@param left FsReconcileHunk
 ---@param right FsReconcileHunk
 ---@return boolean
 local conflicts = function(left, right)
-  if overlaps(left, right) then
-    return true
-  elseif insertion(left) and resize(right) then
-    return left.start == right.finish
-  elseif insertion(right) and resize(left) then
-    return right.start == left.finish
-  end
-  return false
+  return overlaps(left, right)
+    or (insertion(left) and resize(right) and left.start == right.finish)
+    or (insertion(right) and resize(left) and right.start == left.finish)
 end
 
 ---@param component FsReconcileHunkComponent
@@ -214,44 +203,30 @@ end
 ---@return fun(): FsReconcileHunkComponent?
 local components = function(local_patches, remote_patches, related)
   return coroutine.wrap(function()
-    local pending = {}
-    for _, hunk in ipairs(local_patches) do
-      table.insert(pending, { hunk = hunk, local_patch = true })
+    local i, j = 1, 1
+    local component
+    while local_patches[i] or remote_patches[j] do
+      local left, right = local_patches[i], remote_patches[j]
+      local local_patch = not right or (left and precedes(left, right))
+      local hunk = local_patch and left or right
+      if component and not joins(component, hunk, local_patch, related) then
+        coroutine.yield(component)
+        component = nil
+      end
+      component = component or { start = hunk.start, finish = hunk.finish, local_patches = {}, remote_patches = {} }
+      component.finish = math.max(component.finish, hunk.finish)
+      if local_patch then
+        table.insert(component.local_patches, hunk)
+        i = i + 1
+      else
+        table.insert(component.remote_patches, hunk)
+        j = j + 1
+      end
     end
-    for _, hunk in ipairs(remote_patches) do
-      table.insert(pending, { hunk = hunk, local_patch = false })
-    end
-    table.sort(pending, function(left, right)
-      return precedes(left.hunk, right.hunk)
-    end)
-
-    local index = 1
-    while pending[index] do
-      local component = { local_patches = {}, remote_patches = {} }
-      repeat
-        local item = pending[index]
-        pending[index] = nil
-        index = index + 1
-        local patches = item.local_patch and component.local_patches or component.remote_patches
-        table.insert(patches, item.hunk)
-      until not pending[index] or not joins(component, pending[index].hunk, pending[index].local_patch, related)
+    if component then
       coroutine.yield(component)
     end
   end)
-end
-
----@param component FsReconcileHunkComponent
----@return integer
----@return integer
-local bounds = function(component)
-  local start, finish
-  for _, patches in ipairs { component.local_patches, component.remote_patches } do
-    for _, hunk in ipairs(patches) do
-      start = start and math.min(start, hunk.start) or hunk.start
-      finish = finish and math.max(finish, hunk.finish) or hunk.finish
-    end
-  end
-  return assert(start), assert(finish)
 end
 
 ---@param left string[]
@@ -274,18 +249,12 @@ local apply = function(base_records, patches, offset)
 
   for _, hunk in ipairs(patches) do
     local start, finish = hunk.start - offset, hunk.finish - offset
-    for index = cursor + 1, start do
-      table.insert(records, base_records[index])
-    end
+    vim.list_extend(records, base_records, cursor + 1, start)
     vim.list_extend(records, hunk.records)
     cursor = finish
   end
 
-  for index = cursor + 1, #base_records do
-    table.insert(records, base_records[index])
-  end
-
-  return records
+  return vim.list_extend(records, base_records, cursor + 1)
 end
 
 ---@param component FsReconcileHunkComponent
@@ -296,7 +265,7 @@ local merge_component = function(component)
   elseif #component.remote_patches == 0 then
     return component.local_patches
   end
-  local start, finish = bounds(component)
+  local start, finish = component.start, component.finish
   if start ~= finish then
     return component.local_patches
   end
@@ -368,16 +337,19 @@ M.prepare = function(base, local_text, remote_text)
   return coroutine.wrap(function()
     local base_records = diff.records(base)
     local cursor = 0
+    local unchanged = function(finish)
+      if cursor < finish then
+        local text = table.concat(base_records, "", cursor + 1, finish)
+        coroutine.yield { text, text, text }
+      end
+    end
     local local_patches, remote_patches =
       changes(base_records, diff.records(local_text), diff.records(remote_text), true)
 
     for component in components(local_patches, remote_patches, overlaps) do
-      local start, finish = bounds(component)
-      if cursor < start then
-        local unchanged = table.concat(diff.slice(base_records, cursor, start))
-        coroutine.yield { unchanged, unchanged, unchanged }
-      end
-      local before = diff.slice(base_records, start, finish)
+      local start, finish = component.start, component.finish
+      unchanged(start)
+      local before = vim.list_slice(base_records, start + 1, finish)
       coroutine.yield {
         table.concat(before),
         table.concat(apply(before, component.local_patches, start)),
@@ -385,10 +357,7 @@ M.prepare = function(base, local_text, remote_text)
       }
       cursor = finish
     end
-    if cursor < #base_records then
-      local unchanged = table.concat(diff.slice(base_records, cursor, #base_records))
-      coroutine.yield { unchanged, unchanged, unchanged }
-    end
+    unchanged(#base_records)
   end)
 end
 

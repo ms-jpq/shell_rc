@@ -80,7 +80,7 @@ local fmt = function()
 
   local target = reconcile.format_output(snapshot, waited.stdout)
   local replacement = hunks.plan(false, snapshot, target)
-  hunks.apply(buf, replacement, function() end)
+  hunks.apply(buf, replacement)
   vim.notify([[✅...]], vim.log.levels.INFO)
 end
 

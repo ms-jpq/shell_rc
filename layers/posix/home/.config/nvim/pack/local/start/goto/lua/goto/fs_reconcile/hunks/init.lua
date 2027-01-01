@@ -5,6 +5,8 @@ local merge = require "goto.fs_reconcile.hunks.merge"
 local util = require "goto.fs_reconcile.util"
 
 local M = {}
+local FLASH_SPAN = 200
+local highlight_ns = vim.api.nvim_create_namespace "fs-reconcile"
 local cursor_ns = vim.api.nvim_create_namespace "fs-reconcile-cursor"
 
 ---@class FsReconcileReplacement
@@ -16,12 +18,7 @@ local cursor_ns = vim.api.nvim_create_namespace "fs-reconcile-cursor"
 ---@param target FsReconcileBuffer
 ---@return FsReconcileReplacement
 M.plan = function(sync, current, target)
-  local changes
-  if sync then
-    changes = diff.plan(current.text, target.text)
-  else
-    changes = async.work(diff.worker, current.text, target.text)
-  end
+  local changes = sync and diff.plan(current.text, target.text) or async.work(diff.worker, current.text, target.text)
   if current.text == "" and target.text ~= "" then
     changes[1].finish = 1
   end
@@ -30,8 +27,8 @@ end
 
 ---@param buf integer
 ---@param replacement FsReconcileReplacement
----@param mark fun(start: integer, finish: integer)
-M.apply = function(buf, replacement, mark)
+---@param highlight? boolean
+M.apply = function(buf, replacement, highlight)
   lib.scope(function(defer)
     local in_insert = vim.api.nvim_get_current_buf() == buf and lib.is_insert(vim.api.nvim_get_mode().mode)
     local cursors = {}
@@ -61,13 +58,13 @@ M.apply = function(buf, replacement, mark)
     end
 
     vim.api.nvim_buf_call(buf, function()
-      for index = #replacement.changes, 1, -1 do
-        local hunk = replacement.changes[index]
-        if index == #replacement.changes then
-          if not in_insert then
-            vim.opt_local.undolevels = vim.bo.undolevels
-          end
-        else
+      local changes = replacement.changes
+      if #changes > 0 and not in_insert then
+        vim.opt_local.undolevels = vim.bo.undolevels
+      end
+      for index = #changes, 1, -1 do
+        local hunk = changes[index]
+        if index < #changes then
           vim.cmd.undojoin()
         end
 
@@ -78,7 +75,16 @@ M.apply = function(buf, replacement, mark)
           end)
           :totable()
         vim.api.nvim_buf_set_lines(buf, hunk.start, hunk.finish, true, lines)
-        mark(hunk.start, hunk.start + #lines)
+        if highlight then
+          vim.hl.range(
+            buf,
+            highlight_ns,
+            "HighlightedyankRegion",
+            { hunk.start, 0 },
+            { hunk.start + #lines - 1, -1 },
+            { timeout = FLASH_SPAN }
+          )
+        end
       end
       vim.bo[buf].endofline = replacement.endofline
     end)

@@ -45,7 +45,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
   local current = util.buffer(actual)
   local replacement = apply.plan(false, current, { text = table.concat(after, "\n"), endofline = true })
   local before_views = views()
-  apply.apply(actual, replacement, function() end)
+  apply.apply(actual, replacement)
   local observed = views()
 
   for index, view in ipairs(observed) do
@@ -60,7 +60,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
     setup(buf)
 
     local change = apply.plan(false, util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
-    apply.apply(buf, change, function() end)
+    apply.apply(buf, change)
     for index, view in ipairs(views()) do
       local spec = specs[index]
       assert(view.lnum == spec.lnum + offset, vim.inspect { offset = offset, observed = views() })
@@ -88,7 +88,7 @@ T.test({ "hunk views", timeout = 10000 }, function()
     text = table.concat(same_size, "\n"),
     endofline = true,
   })
-  apply.apply(same_size_buf, same_size_change, function() end)
+  apply.apply(same_size_buf, same_size_change)
   for index, win in ipairs(windows) do
     local row = unpack(vim.api.nvim_win_get_cursor(win))
     assert(row == index + 11)

@@ -9,13 +9,6 @@ local M = {}
 ---| { type: "local", at: integer, changedtick: integer }
 ---| { type: "remote", at: integer }
 
----@class FsReconcileState
----@field path string
----@field changedtick integer
----@field base? FsReconcileBase
----@field local_at? integer
----@field remote_at? integer
-
 ---@class FsReconcileHandle
 ---@field wake fun()
 ---@field close fun()
@@ -29,20 +22,9 @@ local M = {}
 
 local TAG = "__fs_reconcile__"
 local INTERVAL_MS = 99
-local FLASH_SPAN = 200
-
-local ns = vim.api.nvim_create_namespace "fs-reconcile"
 
 local LOCAL_DELAY_MS = 3 * INTERVAL_MS
 local REMOTE_DELAY_MS = 6 * INTERVAL_MS
-
----@param now integer
----@param at integer
----@param quiet integer
----@return integer
-local remaining = function(now, at, quiet)
-  return math.max(0, math.floor(quiet - lib.ns_to_ms(now - at)))
-end
 
 ---@param buf integer
 ---@return FsReconcileHandle?
@@ -84,9 +66,7 @@ local apply_observation = function(sync, worker, value, observed, adopt)
     return false
   end
   if replacement then
-    hunks.apply(buf, replacement, function(start, finish)
-      vim.hl.range(buf, ns, "HighlightedyankRegion", { start, 0 }, { finish - 1, -1 }, { timeout = FLASH_SPAN })
-    end)
+    hunks.apply(buf, replacement, true)
   end
   vim.bo[buf].modified = not util.same_buffer(target, observed)
   if not sync then
@@ -101,9 +81,7 @@ end
 
 local merge_before_write = function(worker, path)
   local buf, base = worker.buf, worker.state.base
-  if path ~= vim.api.nvim_buf_get_name(buf) then
-    return true
-  elseif not base or not active(worker) or util.unchanged(path, base) then
+  if not base or not active(worker) or util.unchanged(path, base) then
     return false
   end
   local disk, status = util.read_file(buf, path, base)
@@ -115,61 +93,55 @@ local merge_before_write = function(worker, path)
   return true
 end
 
-local native_write = function(buf, force, options, target, auto)
-  local bo = vim.bo[buf]
-  local readonly = not auto and vim.v.cmdbang == 0 and bo.readonly
-  local fixendofline = bo.fixendofline
-  if auto then
-    bo.fixendofline = false
+---@param worker FsReconcileWorker
+local acknowledge = function(worker)
+  local base, tick, confirmed = util.confirm_write(worker.buf)
+  if active(worker) then
+    worker.state.base = base
+    worker.state.changedtick = tick
+    worker.state.local_at = nil
+    worker.handle.wake()
   end
-  local bang = (force or readonly) and "!" or ""
-  local ok, err = pcall(function()
-    vim.cmd("noautocmd silent write" .. bang .. options .. target)
-  end)
-  if auto then
-    bo.fixendofline = fixendofline
-  elseif readonly then
-    bo.readonly = true
-  end
-  assert(ok, err)
+  return confirmed
 end
 
 ---@param worker FsReconcileWorker
----@param observed? FsReconcileBase
----@param args? vim.api.keyset.create_autocmd.callback_args
-local write = function(worker, observed, args)
-  local buf, state = worker.buf, worker.state
+---@param args vim.api.keyset.create_autocmd.callback_args
+local manual_write = function(worker, args)
+  local buf = worker.buf
   local path = vim.api.nvim_buf_get_name(buf)
-  local own = not args or vim.fn.resolve(args.match) == vim.fn.resolve(path)
-  local hooks = args and { pattern = args.match } or { buffer = buf, data = { fs_reconcile = true } }
-  local force = not args or vim.v.cmdbang == 1
-  local options = args and vim.v.cmdarg or " ++p"
-  local target = ""
-  if args then
-    local name = vim.fn.fnameescape(args.match)
-    vim.cmd("doautocmd <nomodeline> BufWritePre " .. name)
-    force = force or (own and merge_before_write(worker, path))
-    target = own and "" or " " .. name
-  else
-    vim.api.nvim_exec_autocmds("BufWritePre", hooks)
-    if not observed or not can_apply(worker, state, observed) then
-      return false
-    end
+  local own = vim.fn.resolve(args.match) == vim.fn.resolve(path)
+  local name = vim.fn.fnameescape(args.match)
+  local force, options = vim.v.cmdbang == 1, vim.v.cmdarg
+  vim.cmd("doautocmd <nomodeline> BufWritePre " .. name)
+
+  local overwrite = force
+  if own and not force then
+    overwrite = path ~= vim.api.nvim_buf_get_name(buf) or merge_before_write(worker, path)
   end
-  native_write(buf, force, options, target, observed ~= nil)
+  local readonly = not force and vim.bo[buf].readonly
+  local bang = (overwrite or readonly) and "!" or ""
+  local target = own and "" or " " .. name
+  util.write(buf, bang .. options .. target, readonly and "readonly" or nil)
   if own then
-    path = vim.api.nvim_buf_get_name(buf)
-    local written = util.write_snapshot(buf)
-    local after = util.confirm_write(buf, path, written)
-    if observed and after == written then
-      vim.bo[buf].modified = true
-    end
-    if active(worker) then
-      worker.state.base = after
-      worker.state.changedtick = written.changedtick
-      worker.state.local_at = nil
-      worker.handle.wake()
-    end
+    acknowledge(worker)
+  end
+  vim.api.nvim_exec_autocmds("BufWritePost", { pattern = args.match })
+end
+
+---@param worker FsReconcileWorker
+---@param observed FsReconcileBase
+local autosave = function(worker, observed)
+  local buf, state = worker.buf, worker.state
+  local hooks = { buffer = buf, data = { fs_reconcile = true } }
+  vim.api.nvim_exec_autocmds("BufWritePre", hooks)
+  if not can_apply(worker, state, observed) then
+    return false
+  end
+
+  util.write(buf, "! ++p", "fixendofline")
+  if not acknowledge(worker) then
+    vim.bo[buf].modified = true
   end
   vim.api.nvim_exec_autocmds("BufWritePost", hooks)
   return true
@@ -182,7 +154,7 @@ local resolve = function(state, value, observed, modified, now)
     state.base = observed
   elseif base and util.same_identity(base.version, observed.version) then
     state.remote_at = state.remote_at or now
-    local delay = remaining(now, state.remote_at, REMOTE_DELAY_MS)
+    local delay = util.remaining(now, state.remote_at, REMOTE_DELAY_MS)
     if delay > 0 then
       return "retry", delay
     end
@@ -241,12 +213,12 @@ local reconcile = function(worker)
   if vim.bo[buf].readonly then
     return
   end
-  local delay = state.local_at and remaining(vim.uv.hrtime(), state.local_at, LOCAL_DELAY_MS) or 0
+  local delay = state.local_at and util.remaining(vim.uv.hrtime(), state.local_at, LOCAL_DELAY_MS) or 0
   if delay > 0 then
     return delay
   end
   local ok = lib.npcall(vim.api.nvim_buf_call, buf, function()
-    return write(worker, observed)
+    return autosave(worker, observed)
   end)
   if not ok then
     return LOCAL_DELAY_MS
@@ -257,19 +229,12 @@ end
 local start = function(buf, initial_path)
   ---@type QueueMpsc<FsReconcileEvent>
   local events = queue.mpsc()
-  local new_state = function(path)
-    return {
-      path = path,
-      changedtick = vim.api.nvim_buf_get_changedtick(buf),
-      local_at = vim.bo[buf].modified and vim.uv.hrtime() or nil,
-    }
-  end
 
   ---@type FsReconcileHandle
   ---@diagnostic disable-next-line: missing-fields
   local handle = {}
   ---@type FsReconcileWorker
-  local worker = { buf = buf, events = events, state = new_state(initial_path), handle = handle }
+  local worker = { buf = buf, events = events, state = util.new_state(buf, initial_path), handle = handle }
   local poller
 
   handle.wake = function()
@@ -298,7 +263,7 @@ local start = function(buf, initial_path)
       return false
     end
     if worker.state.path ~= path then
-      worker.state = new_state(path)
+      worker.state = util.new_state(buf, path)
     end
     handle.wake()
     return true
@@ -385,7 +350,7 @@ M.attach = function(buf)
       buffer = buf,
       nested = true,
       callback = function(args)
-        write(worker, nil, args)
+        manual_write(worker, args)
       end,
     })
     defer(function()

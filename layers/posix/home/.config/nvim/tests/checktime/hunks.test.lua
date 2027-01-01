@@ -4,11 +4,11 @@ local lines = function(buf)
   return vim.api.nvim_buf_get_lines(buf, 0, -1, true)
 end
 
-local replace = function(buf, target, mark)
+local replace = function(buf, target)
   local hunks = require "goto.fs_reconcile.hunks"
   local util = require "goto.fs_reconcile.util"
   local plan = hunks.plan(false, util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
-  hunks.apply(buf, plan, mark or function() end)
+  hunks.apply(buf, plan, true)
 end
 
 local native_replace = function(buf, before, after)
@@ -142,10 +142,11 @@ T.test({ "replacement marks each changed range" }, function()
   local buf = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "dog", "lil", "wang", "end" })
   local ranges = {}
-  replace(buf, { "DOG", "lil", "wang", "END" }, function(start, finish)
+  T.patch(vim.hl, "range", function(_, _, _, start, finish)
     table.insert(ranges, { start, finish })
   end)
-  T.eq({ { 3, 4 }, { 0, 1 } }, ranges)
+  replace(buf, { "DOG", "lil", "wang", "END" })
+  T.eq({ { { 3, 0 }, { 3, -1 } }, { { 0, 0 }, { 0, -1 } } }, ranges)
 end)
 
 T.test({ "record patches reconstruct every small source and target" }, function()
@@ -192,7 +193,7 @@ T.test({ "replacement keeps final empty records separate from endofline" }, func
           vim.api.nvim_buf_set_lines(buf, 0, -1, true, before)
           vim.bo[buf].endofline = endofline
           local expected = { text = table.concat(after, "\n"), endofline = endofline }
-          hunks.apply(buf, hunks.plan(false, util.buffer(buf), expected), function() end)
+          hunks.apply(buf, hunks.plan(false, util.buffer(buf), expected))
           T.eq(after, lines(buf))
           assert(util.same_buffer(expected, util.buffer(buf)))
           T.eq(fileformat, vim.bo[buf].fileformat)

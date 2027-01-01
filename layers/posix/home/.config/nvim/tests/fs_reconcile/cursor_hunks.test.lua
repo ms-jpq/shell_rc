@@ -23,7 +23,7 @@ T.test({ "cursor hunks", timeout = 10000 }, function()
     vim.api.nvim_win_set_cursor(0, { spec.row or 30, spec.col })
 
     local replacement = hunks.plan(false, util.buffer(buf), { text = table.concat(target, "\n"), endofline = true })
-    local ok, err = pcall(hunks.apply, buf, replacement, function() end)
+    local ok, err = pcall(hunks.apply, buf, replacement)
     assert(ok, spec.name .. ": " .. tostring(err))
 
     local actual = vim.api.nvim_buf_get_lines(buf, 0, -1, true)

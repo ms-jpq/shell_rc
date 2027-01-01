@@ -29,7 +29,7 @@ T.test({ "reconciliation dismisses only the affected completion popup", timeout 
       hunks.apply(vim.api.nvim_get_current_buf(), {
         changes = { { start = row, finish = row + 1, records = { "remote\n" } } },
         endofline = true,
-      }, function() end)
+      })
       local expected = row == 0 and { "remote", "tail" } or { selected and "dog" or "do", "remote" }
       assert(vim.fn.pumvisible() == 0, "completion popup remains open after reconciliation")
       assert(
@@ -51,7 +51,7 @@ T.test({ "reconciliation dismisses only the affected completion popup", timeout 
   hunks.apply(other, {
     changes = { { start = 0, finish = 1, records = { "after\n" } } },
     endofline = true,
-  }, function() end)
+  })
   assert(vim.fn.pumvisible() == 1, "another buffer's completion was dismissed")
   assert(vim.deep_equal(vim.api.nvim_buf_get_lines(other, 0, -1, true), { "after" }))
 end)

@@ -10,43 +10,16 @@ local M = {}
 ---@field records string[]
 
 ---@param text string
----@return fun(): string?
-local each_record = function(text)
-  return coroutine.wrap(function()
-    local start = 1
-    while true do
-      local _, finish = string.find(text, lib.LF, start, true)
-      if not finish then
-        break
-      end
-      coroutine.yield(string.sub(text, start, finish))
-      start = finish + 1
-    end
-    if start <= #text then
-      coroutine.yield(string.sub(text, start))
-    end
-  end)
-end
-
----@param text string
 ---@return string[]
 M.records = function(text)
   if text == "" then
     return {}
   end
   local records = {}
-  for record in each_record(text .. lib.LF) do
+  for record in string.gmatch(text .. lib.LF, ".-" .. lib.LF) do
     table.insert(records, record)
   end
   return records
-end
-
----@param records string[]
----@param start integer
----@param finish integer
----@return string[]
-M.slice = function(records, start, finish)
-  return vim.list_slice(records, start + 1, finish)
 end
 
 ---@param before_records string[]
@@ -64,7 +37,7 @@ M.plan_records = function(before_records, after_records)
       return {
         start = start,
         finish = start + old_count,
-        records = M.slice(after_records, new_start - 1, new_start + new_count - 1),
+        records = vim.list_slice(after_records, new_start, new_start + new_count - 1),
       }
     end)
     :totable()

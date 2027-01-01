@@ -17,7 +17,7 @@ T.test({ "undo boundary", timeout = 10000 }, function()
   local run = function(text)
     local current = util.buffer(buf)
     local replacement = apply.plan(false, current, { text = string.sub(text, 1, -2), endofline = true })
-    apply.apply(buf, replacement, function() end)
+    apply.apply(buf, replacement)
   end
 
   local get_mode = vim.api.nvim_get_mode

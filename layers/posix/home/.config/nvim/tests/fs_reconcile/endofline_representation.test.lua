@@ -68,7 +68,7 @@ T.test({ "endofline representation", timeout = 10000 }, function()
 
   vim.bo.endofline = false
   local replacement = hunks.plan(false, util.buffer(0), { text = "a\nb", endofline = true })
-  hunks.apply(0, replacement, function() end)
+  hunks.apply(0, replacement)
   assert(vim.deep_equal(vim.api.nvim_buf_get_lines(0, 0, -1, true), { "a", "b" }))
   assert(vim.bo.endofline)
 end)

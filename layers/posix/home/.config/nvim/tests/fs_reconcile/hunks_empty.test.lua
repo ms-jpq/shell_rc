@@ -15,7 +15,7 @@ T.test({ "hunks empty", timeout = 10000 }, function()
     vim.inspect(replacement.changes)
   )
 
-  hunks.apply(buf, replacement, function() end)
+  hunks.apply(buf, replacement)
   assert(vim.deep_equal(vim.api.nvim_buf_get_lines(buf, 0, -1, true), { "dog", "cat" }))
   assert(vim.bo[buf].endofline)
 end)
