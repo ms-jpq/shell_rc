@@ -35,13 +35,13 @@ lock)
 rmfr)
   read -r -p '>>> (yes/no)?' -- DIE
   if [[ $DIE == 'yes' ]]; then
-    exec -- s5cmd rm --all-versions -- "$BUCKET/*"
+    exec -- s5cmd rm --all-versions -- "$BUCKET/*" | column -t
   fi
   exit 130
   ;;
 restore)
   DST="$(mktemp -d "$PWD/s9.restore.XXXXXXXXXX")"
-  env -C "$DST" -- s5cmd cp -- "$BUCKET/*" ./ >&2
+  env -C "$DST" -- s5cmd cp -- "$BUCKET/*" ./ | column -t
   printf -- '%s\n' "$DST"
   exit
   ;;
@@ -113,4 +113,4 @@ push)
 esac
 
 cd -- "$TMP"
-"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" "${OPTS[@]}"
+"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" "${OPTS[@]}" | column -t
