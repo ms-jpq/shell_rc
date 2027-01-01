@@ -40,23 +40,6 @@ do
     end),
   })
 
-  vim.api.nvim_create_autocmd({ "BufWritePre" }, {
-    group = lib.group,
-    callback = function(args)
-      local data = args.data or {}
-      if data.fs_reconcile then
-        return
-      end
-      local written = vim.fn.resolve(vim.fn.fnamemodify(args.file, ":p"))
-      local name = vim.api.nvim_buf_get_name(args.buf)
-      local path = vim.fn.resolve(name)
-      local dispatch = worker.get(args.buf)
-      if dispatch then
-        dispatch { type = "prepare_write", own = written == path }
-      end
-    end,
-  })
-
   vim.api.nvim_create_autocmd({ "OptionSet" }, {
     group = lib.group,
     pattern = { "buftype", "modifiable", "readonly" },
