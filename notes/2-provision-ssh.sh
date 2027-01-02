@@ -40,8 +40,7 @@ cd -- "$OUT"
 WORK="$(mktemp -d -- "$PWD/.ssh.XXXXXXXXXX")"
 trap 'rm -fr -- "$WORK" || exit 1' EXIT
 
-# TODO: mldsa44-ed25519 - https://github.com/orgs/community/discussions/214623
-ALGO='ed25519'
+ALGO='mldsa44-ed25519'
 KEY="$WORK/id_${ALGO//-/_}"
 ASKPASS="$WORK/askpass"
 CA="$WORK/ssh-intermediate.key"
@@ -52,7 +51,7 @@ if ((ID_ONLY == 0)); then
   {
     exec {FD}>&1
     ln -sTnfr -- "/dev/fd/$FD" "$CA"
-    ssh-keygen -q -N '' -t mldsa44-ed25519 -f "$CA" -- <<< y > /dev/null
+    ssh-keygen -q -N '' -t "$ALGO" -f "$CA" -- <<< y > /dev/null
   } | "${ENCRYPT[@]}" --output "$CA.asc"
   FILES+=("$CA.asc" "$CA.pub")
 fi
