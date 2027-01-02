@@ -14,6 +14,7 @@ in
   paths =
     with stable;
     lib.optionals stdenv.hostPlatform.isLinux [
+      bubblewrap
       gcc
       iotop-c
       ndisc6
