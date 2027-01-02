@@ -98,13 +98,18 @@ backup)
   ;;
 push)
   HOST="$1"
-  OS=nix
+  OS=linux
+  DST=./
   OPTS=()
   FILES=(
     ~/.local/opt/deepslop/.env
     ~/dev.localized/lab/.facts/!(terraform)/**/!(.gitignore)
   )
-  exit 2
+  for FILE in "${FILES[@]}"; do
+    if [[ -f $FILE ]]; then
+      install -D -m 0600 -- "$FILE" "$TMP/${FILE#"$HOME/"}"
+    fi
+  done
   ;;
 *)
   set -x
