@@ -13,7 +13,7 @@ darwin*)
   OS=darwin
   ;;
 linux*)
-  OS=ubuntu
+  OS=linux
   ;;
 msys | cygwin)
   OS=nt

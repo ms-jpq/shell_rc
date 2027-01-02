@@ -7,10 +7,6 @@ pkg: /etc/apt/sources.list.d/docker.list
 	deb https://download.docker.com/linux/ubuntu $(VERSION_CODENAME) stable
 	EOF
 
-pkg: /etc/docker/daemon.json
-/etc/docker/daemon.json: | /etc/docker/daemon2.json
-	sudo -- cp -v -- '$|' '$@'
-
 ifeq (x86_64, $(HOSTTYPE))
 CUDA := http://developer.download.nvidia.com/compute/cuda/repos/ubuntu$(subst .,,$(VERSION_ID))/$(HOSTTYPE)/
 
