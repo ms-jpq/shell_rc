@@ -34,7 +34,7 @@ darwin)
   )
   exec -- "${RSYNC[@]}" -- "$SRC" "$DST"
   ;;
-ubuntu | nixos)
+linux)
   if [[ $HOST != localhost ]]; then
     DST="${DST@Q}"
   fi

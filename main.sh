@@ -74,7 +74,6 @@ set +a
 printf -- '%s\n' "$ENV"
 
 : "${ENV_HOME?}"
-: "${ENV_ID?}"
 : "${ENV_OSTYPE?}"
 
 case "$ENV_OSTYPE" in
@@ -82,18 +81,7 @@ darwin*)
   OS=darwin
   ;;
 linux*)
-  case "$ENV_ID" in
-  nixos)
-    OS=nixos
-    ;;
-  ubuntu | debian)
-    OS=ubuntu
-    ;;
-  *)
-    set -x
-    exit 2
-    ;;
-  esac
+  OS=linux
   ;;
 msys | cygwin)
   OS=nt
