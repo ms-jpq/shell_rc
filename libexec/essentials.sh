@@ -13,6 +13,7 @@ linux*)
 
   case "${ID:-}" in
   nixos)
+    sudo -- systemctl daemon-reload
     hash -- nix tar
     ;;
   ubuntu | debian)
