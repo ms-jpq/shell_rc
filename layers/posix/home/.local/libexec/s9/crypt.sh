@@ -22,7 +22,7 @@ OUT="$DST/$REL"
 mkdir -p -- "${OUT%/*}"
 
 READ=(cat)
-if [[ $ACTION == encrypt ]] && [[ $FILE == "$HOME/.local/secrets/"* ]]; then
+if [[ $ACTION == encrypt ]] && [[ $FILE == "$HOME/.local/vault/"* ]]; then
   READ=(sudo -n -- cat)
 fi
 

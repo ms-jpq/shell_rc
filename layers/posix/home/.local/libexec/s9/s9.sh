@@ -10,7 +10,7 @@ shift -- 1
 SELF="$(realpath -- "$0")"
 SELF=${SELF%/*}
 CRYPT="$SELF/crypt.sh"
-SECRETS="$HOME/.local/secrets"
+VAULT="$HOME/.local/vault"
 BW='bitwarden.json.asc'
 
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
@@ -24,12 +24,12 @@ ls)
   ;;
 lock)
   if ((EUID)); then
-    exec -- sudo -- "$0" "$ACTION" "$SECRETS"
+    exec -- sudo -- "$0" "$ACTION" "$VAULT"
   else
-    SECRETS="$1"
-    chown -R -P -h root:wheel "$SECRETS"
-    find -P "$SECRETS" -type f -exec chmod 0600 '{}' +
-    exec -- find -P "$SECRETS" -type d -exec chmod 0755 '{}' +
+    VAULT="$1"
+    chown -R -P -h root:wheel "$VAULT"
+    find -P "$VAULT" -type f -exec chmod 0600 '{}' +
+    exec -- find -P "$VAULT" -type d -exec chmod 0755 '{}' +
   fi
   ;;
 rmfr)
@@ -54,7 +54,7 @@ exports)
   KEYS="$(sq --batch config get encrypt.for-self | awk -F '"' '{ print "--cert=" $2 }')"
   readarray -t CERTS <<< "$KEYS"
 
-  TMP="$(sudo -- mktemp -d "$SECRETS/.exports.XXXXXXXX")"
+  TMP="$(sudo -- mktemp -d "$VAULT/.exports.XXXXXXXX")"
   trap 'sudo -- rm -fr -- "$TMP" || exit 1' EXIT
 
   bw export --format json --raw | "${ENCRYPT[@]}" -- /dev/stdin | sudo -- sponge "$TMP/$BW"
@@ -63,7 +63,7 @@ exports)
   set -x
   FILES=("$TMP"/{"$BW",sequoia.pgp.asc})
   sudo -- chmod 0600 "${FILES[@]}"
-  exec -- sudo -- mv -f -- "${FILES[@]}" "$SECRETS/"
+  exec -- sudo -- mv -f -- "${FILES[@]}" "$VAULT/"
   ;;
 *)
   ;;
@@ -81,7 +81,7 @@ backup)
   sudo -v
 
   FILES=(
-    "$SECRETS"/**/!(.gitignore)
+    "$VAULT"/**/!(.gitignore)
     ~/.config/aerc/accounts.conf
     ~/.config/aws/*
     ~/.config/isyncrc
