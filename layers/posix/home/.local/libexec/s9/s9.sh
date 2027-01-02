@@ -80,6 +80,7 @@ backup)
 
   sudo -v
 
+  OPTS=(--delete)
   FILES=(
     "$VAULT"/**/!(.gitignore)
     ~/.config/aerc/accounts.conf
@@ -98,6 +99,7 @@ backup)
 push)
   HOST="$1"
   OS=nix
+  OPTS=()
   FILES=(
     ~/.local/opt/deepslop/.env
     ~/dev.localized/lab/.facts/!(terraform)/**/!(.gitignore)
@@ -111,4 +113,4 @@ push)
 esac
 
 cd -- "$TMP"
-"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" --delete | sort -k2,2 | column -t
+"$SELF/rsync.sh" "$OS" ./ "$DST" "$HOST" "${OPTS[@]}" | sort -k2,2 | column -t

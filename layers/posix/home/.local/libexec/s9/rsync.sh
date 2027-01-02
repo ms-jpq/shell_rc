@@ -6,7 +6,8 @@ shopt -s inherit_errexit
 SRC="$2"
 DST="$3"
 HOST="$4"
-CONN=("${@:5}")
+OPTS=("${@:5}")
+CONN=(ssh "${OPTS[@]}" --)
 
 tee -- >&2 <<- EOF
 	${SRC@Q} >>> $HOST:${DST@Q}
@@ -15,7 +16,7 @@ EOF
 TAR=tar
 case "$1" in
 s3)
-  exec -- s5cmd sync "${CONN[@]}" -- "$SRC" "$HOST$DST"
+  exec -- s5cmd sync "${OPTS[@]}" -- "$SRC" "$HOST$DST"
   ;;
 darwin)
   if [[ $HOST != localhost ]]; then

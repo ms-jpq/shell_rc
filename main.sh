@@ -36,14 +36,12 @@ else
 fi
 
 BSH=(bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar)
-CONN=(
-  ssh
+SSH_OPTS=(
   -o 'ClearAllForwardings=yes'
   -o 'ControlMaster=auto'
   -o "ControlPath=$PWD/var/%C"
   -o 'ControlPersist=60'
   -p $((PORT))
-  --
 )
 
 if [[ $HOST == 'localhost' ]]; then
@@ -65,7 +63,7 @@ shell() {
       sh='"%PROGRAMFILES%\Git\usr\bin\"'"$sh"
     fi
     # shellcheck disable=SC2029
-    "${CONN[@]}" "$HOST" "$sh"
+    ssh "${SSH_OPTS[@]}" -- "$HOST" "$sh"
   fi
 }
 
@@ -137,7 +135,7 @@ for FS in "${!FFS[@]}"; do
     continue
   fi
 
-  "${EX[@]}" ./layers/posix/home/.local/libexec/s9/rsync.sh "$OS" "$SRC" "$ROOT/" "$HOST" "${CONN[@]}"
+  "${EX[@]}" ./layers/posix/home/.local/libexec/s9/rsync.sh "$OS" "$SRC" "$ROOT/" "$HOST" "${SSH_OPTS[@]}"
 done
 
 shell "${BSH[@]}" <<< "$(< ./libexec/essentials.sh)"
